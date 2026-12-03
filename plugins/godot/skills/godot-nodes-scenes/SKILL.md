@@ -36,8 +36,10 @@ decoupling → `godot-signals-groups`; physics bodies/collisions → `godot-phys
 4. **Reach nodes safely.** `@onready var x = $Path` for fixed children, `%Name` for nodes
    deep in the same scene, `get_node_or_null()` for optional ones. Mark a unique name in
    the `.tscn` with `unique_name_in_owner = true` under that `[node ...]` line.
-5. **Register autoloads in `project.godot`** for cross-scene services (game state, audio,
-   scene switching). The `*` makes the name a global:
+5. **Register autoloads in `project.godot`** for cross-scene services (audio, scene switching,
+   settings) and data that must outlive a scene change (unlocked levels, options). Keep a
+   level's gameplay state (health, enemies, the current run) in the level, not in an
+   autoload (`godot-communication`). The `*` makes the name a global:
 
    ```ini
    [autoload]
@@ -95,18 +97,20 @@ func update() -> void:
         optional.queue_free()
 ```
 
-### 3. An autoload singleton (global game state)
+### 3. An autoload singleton (data that outlives scenes)
 
 ```gdscript
 # res://autoload/game_state.gd, registered under [autoload] as GameState.
+# Progress that survives scene changes; a level's own state stays in the level.
 extends Node
 
-signal score_changed(value: int)
-var score := 0
+signal level_unlocked(index: int)
+var unlocked_levels := 1
 
-func add_score(points: int) -> void:
-    score += points
-    score_changed.emit(score)         # any scene can: GameState.score_changed.connect(...)
+func unlock(index: int) -> void:
+    if index >= unlocked_levels:
+        unlocked_levels = index + 1
+        level_unlocked.emit(index)    # any scene can: GameState.level_unlocked.connect(...)
 ```
 
 ### 4. Change the running scene

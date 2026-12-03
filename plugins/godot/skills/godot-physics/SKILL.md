@@ -88,10 +88,12 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 ### 2. One-shot ray that skips the caster
 
 ```gdscript
+const LAYER_WALLS := 2                           # as named in Project Settings > Layer Names
+
 func ground_under(from: Vector2) -> Dictionary:
     var space := get_world_2d().direct_space_state
     var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 64))
-    query.collision_mask = 0b10                  # layer 2 only ("walls")
+    query.collision_mask = 1 << (LAYER_WALLS - 1)  # layer numbers are 1-based
     query.exclude = [get_rid()]                  # Array[RID], not nodes
     return space.intersect_ray(query)            # {} on miss, else collider/position/normal
 ```

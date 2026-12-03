@@ -79,13 +79,17 @@ func _on_body_entered(body: Node2D) -> void:
 ```
 
 ```gdscript
-# level.gd (the parent wires coins to game state)
+# level.gd (the parent owns the score and wires the coins to it)
+@onready var hud: Hud = %HUD
+var score := 0
+
 func _ready() -> void:
     for coin in get_tree().get_nodes_in_group("coins"):
         coin.collected.connect(_on_coin_collected)
 
 func _on_coin_collected(value: int) -> void:
-    GameState.add_score(value)
+    score += value
+    hud.show_score(score)
 ```
 
 ### 2. One-shot and bound arguments
@@ -103,8 +107,10 @@ func _on_button(color: String) -> void:
 ### 3. Groups: broadcast to many nodes
 
 ```gdscript
-func pause_all_enemies() -> void:
-    get_tree().call_group("enemies", "set_paused", true)   # skips nodes without the method
+func alert_all_enemies(where: Vector2) -> void:
+    get_tree().call_group("enemies", "alert", where)   # skips nodes without the method
+
+# To pause, use get_tree().paused and process_mode, not a method on each node.
 ```
 
 ### 4. Headless test that a signal reaches its handler once
