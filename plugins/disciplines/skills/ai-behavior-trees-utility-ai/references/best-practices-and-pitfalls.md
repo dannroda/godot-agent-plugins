@@ -5,18 +5,18 @@ maintainable at scale (dozens–hundreds of agents), and how to combine the two 
 
 ## Memory management
 
-- **Build the tree once, at spawn — never per tick.** Node objects, delegates, and consideration
-  lists are created during assembly and reused every tick. A tree rebuilt each frame is both a GC
-  storm and a correctness bug (it discards `Running` state).
-- **Keep `Tick` allocation-free.** No `new`, no LINQ (`Where`/`Select` allocate iterators), no
-  closures capturing locals, no boxing. Pre-allocate scratch buffers; iterate with indexed `for`.
-- **Prefer a struct-of-fields blackboard** (or `int`/enum keys) over a `Dictionary<string,object>`
-  on hot agents — it removes hashing and value-type boxing. Keep the dictionary form for
-  designer-authored or serialized boards.
+- **Build the tree once, at spawn — never per tick.** Node objects, lambdas and consideration
+  lists are created during assembly and reused every tick. A tree rebuilt each frame is both slow
+  and a correctness bug (it discards `RUNNING` state).
+- **Keep `tick()` free of new objects.** No new arrays, dictionaries or lambdas per call, no
+  `filter()`/`map()` (each returns a new array). Keep scratch arrays as members and `clear()` them.
+- **Prefer a typed fields class** over a `Dictionary` blackboard on hot agents: it removes the
+  hashing and the compiler checks the keys. Keep the dictionary for designer-authored or saved
+  boards.
 - **Pool agents and their trees.** Reuse a despawned enemy's tree instance on respawn; call
-  `Reset()` instead of reallocating.
+  `reset()` instead of rebuilding.
 - **Share immutable data.** Curves and static config are stateless — one instance serves every
-  agent. Only per-agent mutable state (the blackboard, `Running` indices) is unique.
+  agent. Only per-agent mutable state (the blackboard, `RUNNING` indices) is unique.
 
 ## Performance & profiling
 
@@ -28,11 +28,11 @@ maintainable at scale (dozens–hundreds of agents), and how to combine the two 
 - **Time-slice across frames.** Don't tick every agent on the same frame. Stagger by bucketing
   agents and ticking one bucket per frame, so the cost spreads instead of spiking.
 
-```csharp
-// Round-robin: only ~1/N of agents think each frame; the herd cost is flat, not a spike.
-_bucket = (_bucket + 1) % Buckets;
-for (int i = _bucket; i < agents.Count; i += Buckets)
-    agents[i].Think(dt * Buckets);      // scale dt so per-agent cadence is unchanged
+```gdscript
+# Round-robin: only ~1/N of agents think each frame; the herd cost is flat, not a spike.
+_bucket = (_bucket + 1) % BUCKETS
+for i in range(_bucket, agents.size(), BUCKETS):
+	agents[i].think(delta * BUCKETS)    # scale dt so per-agent cadence is unchanged
 ```
 
 - **LOD your AI.** Distant or off-screen agents tick slower (or freeze). Tie the cadence to
@@ -62,7 +62,7 @@ The two models answer different questions — use each where it is strong:
 | Clear, debuggable, designer-readable flow | Smooth trade-offs with many inputs |
 
 Recommended default: **BT on the outside, Utility on the inside.** The BT decides *engage vs
-disengage vs patrol*; a `UtilitySelectorNode` inside the engage branch decides *which target / which
+disengage vs patrol*; a `UtilitySelector` inside the engage branch decides *which target / which
 attack*. Keep the utility set small and local to the branch so
 scoring stays cheap, and give the running action hysteresis so the sub-choice doesn't flicker.
 
@@ -72,12 +72,12 @@ top-level behavior — it is harder to debug and easy to make thrash.
 ## Debugging
 
 - **Draw the decision.** Overlay the active BT path (highlight the running leaf) and, for utility,
-  a live bar per action score. Most "bad AI" bugs are visible instantly: a stuck `Running` leaf, an
+  a live bar per action score. Most "bad AI" bugs are visible instantly: a stuck `RUNNING` leaf, an
   un-normalized consideration pinning one action to 1.0, or a mis-shaped curve.
 - **Log transitions, not ticks.** Print only when the chosen action or active branch *changes*;
   per-tick logs bury the signal.
-- **Make randomness reproducible.** Seed the `System.Random` used by softmax/weighted-random per
-  agent so a misbehaving agent can be replayed. Never use a shared global RNG across agents.
-- **Assert the `Reset()` contract.** A common bug is a `Running` action (`Wait`, `Repeat`, cover
+- **Make randomness reproducible.** Seed the `RandomNumberGenerator` passed to `select_softmax` per
+  agent so a misbehaving agent can be replayed. Never use the global `randf()` for it.
+- **Assert the `reset()` contract.** A common bug is a `RUNNING` action (`Wait`, `Repeat`, cover
   reservation) that isn't reset on completion or when its branch is abandoned. If timed actions
-  "finish instantly" after re-entry, a missing `Reset()` is the cause.
+  "finish instantly" after re-entry, a missing `reset()` is the cause.
