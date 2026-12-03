@@ -1,59 +1,53 @@
 extends SceneTree
-## Checks the scenes and resources of a Godot 4 project without running them:
-## signal connections to methods or signals that don't exist, dependencies that
-## don't resolve, scenes that don't load, and .uid or .import files whose source is gone.
+## Checks the signal connections saved in a Godot 4 project's scenes, without
+## running them: connections to methods or signals that don't exist, and scenes
+## that don't load. Broken paths, uids and orphan .uid/.import files are
+## check_godot_project.py's job (godot-nodes-scenes); scenes with a missing
+## dependency are skipped here and counted.
 ##   godot --headless --path PROJECT --script check_scenes.gd
 ## Import the project once first (godot --headless --import --path PROJECT).
-## Skips addons/, .godot/ and folders with a .gdignore. Prints one line per problem and exits 1 if any.
-
-const SKIP := ["res://addons", "res://.godot"]
-const SIDECARS := [".uid", ".import"]
+## Skips addons/, hidden folders and folders with a .gdignore. Prints one line
+## per problem and exits 1 if any.
 
 var problems := 0
 
 
 func _initialize() -> void:
-	for path in _files("res://"):
-		var resolved := true
-		if path.get_extension() in ["tscn", "scn", "tres", "res"]:
-			resolved = _check_dependencies(path)
-		if resolved and path.get_extension() in ["tscn", "scn"]:
+	var skipped := 0
+	for path in _scenes("res://"):
+		if _dependencies_resolve(path):
 			_check_scene(path)
-		for sidecar: String in SIDECARS:
-			if path.ends_with(sidecar) and not FileAccess.file_exists(path.trim_suffix(sidecar)):
-				_report(path, "orphan-sidecar", "its source file is gone: delete it, or move it back beside the file")
+		else:
+			skipped += 1
+	if skipped > 0:
+		print("%d scene(s) skipped: a dependency is missing (run check_godot_project.py)" % skipped)
 	print("%d problem(s)" % problems)
 	quit(1 if problems > 0 else 0)
 
 
-func _files(dir: String) -> PackedStringArray:
+func _scenes(dir: String) -> PackedStringArray:
 	var found := PackedStringArray()
 	if FileAccess.file_exists(dir.path_join(".gdignore")):
 		return found  # Godot doesn't import these folders either
 	for sub in DirAccess.get_directories_at(dir):
-		var path := dir.path_join(sub)
-		if path not in SKIP:
-			found.append_array(_files(path))
+		if not sub.begins_with(".") and dir.path_join(sub) != "res://addons":
+			found.append_array(_scenes(dir.path_join(sub)))
 	for file in DirAccess.get_files_at(dir):
-		found.append(dir.path_join(file))
+		if file.get_extension() in ["tscn", "scn"]:
+			found.append(dir.path_join(file))
 	return found
 
 
-## Returns false if a dependency is missing (loading the file would only add errors).
-func _check_dependencies(path: String) -> bool:
-	var resolved := true
+## Loading a scene with a missing dependency only adds errors to the output.
+func _dependencies_resolve(path: String) -> bool:
 	# Each entry is "uid://…::Type::res://…" (or a bare path in old files).
 	for entry in ResourceLoader.get_dependencies(path):
 		var parts := entry.split("::")
 		var dep := parts[parts.size() - 1]
-		if ResourceLoader.exists(dep) or FileAccess.file_exists(dep):
-			continue
 		var uid := ResourceUID.text_to_id(parts[0]) if parts[0].begins_with("uid://") else ResourceUID.INVALID_ID
-		if uid != ResourceUID.INVALID_ID and ResourceUID.has_id(uid):
-			continue  # the file moved but its uid still finds it; the editor fixes the path on the next save
-		_report(path, "missing-dependency", "%s doesn't exist and no uid points to it" % dep)
-		resolved = false
-	return resolved
+		if not ResourceLoader.exists(dep) and not (uid != ResourceUID.INVALID_ID and ResourceUID.has_id(uid)):
+			return false
+	return true
 
 
 func _check_scene(path: String) -> void:

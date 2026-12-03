@@ -34,8 +34,8 @@ script = ExtResource("1")
 [connection signal="body_entered" from="Child" to="." method="queue_free"]
 """,
     "ignored/.gdignore": "",
-    "ignored/stale.png.import": "",
-    "addons/x/stale.png.import": "",
+    "ignored/broken.tscn": "not a scene",
+    "addons/x/broken.tscn": "not a scene",
 }
 
 
@@ -50,25 +50,24 @@ class CheckScenesTest(unittest.TestCase):
         subprocess.run([GODOT, "--headless", "--import", "--path", str(root)], capture_output=True, timeout=120)
         result = subprocess.run([GODOT, "--headless", "--path", str(root), "--script", CHECK],
                                 capture_output=True, text=True, timeout=120)
-        return result.returncode, [line for line in result.stdout.splitlines() if line.startswith("res://")]
+        return result.returncode, [line for line in result.stdout.splitlines() if line.startswith("res://")], result.stdout
 
     def test_clean_project_passes(self):
-        self.assertEqual(self.run_check({}), (0, []))
+        self.assertEqual(self.run_check({})[:2], (0, []))
 
     def test_reports_each_problem(self):
         broken = FILES["main.tscn"] + (
             '[connection signal="timeout" from="Timer" to="." method="_on_timer_timout"]\n'
             '[connection signal="body_entred" from="Child" to="Timer" method="start"]\n')
-        code, lines = self.run_check({
+        code, lines, out = self.run_check({
             "main.tscn": broken,
             "other.tscn": '[gd_scene format=3]\n\n[ext_resource type="Texture2D" path="res://gone.png" id="1"]\n\n'
                           '[node name="S" type="Sprite2D"]\ntexture = ExtResource("1")\n',
-            "old.gd.uid": "uid://b0000000000\n",
         })
         self.assertEqual(code, 1)
-        self.assertEqual(sorted(line.split(": ")[1] for line in lines),
-                         ["missing-dependency", "missing-method", "missing-signal", "orphan-sidecar"])
+        self.assertEqual(sorted(line.split(": ")[1] for line in lines), ["missing-method", "missing-signal"])
         self.assertTrue(any("_on_timer_timout" in line for line in lines))
+        self.assertIn("1 scene(s) skipped", out)  # other.tscn: its texture is gone
 
 
 if __name__ == "__main__":
