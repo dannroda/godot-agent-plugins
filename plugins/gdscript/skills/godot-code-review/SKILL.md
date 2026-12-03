@@ -1,6 +1,6 @@
 ---
 name: "godot-code-review"
-description: "Use when reviewing or refactoring Godot 4 GDScript, scenes or shaders for architecture smells, coupling, lifecycle and await bugs, Resource sharing, unsafe loading and saves, spawning and pooling mistakes, performance pitfalls, shader errors and over-engineering, including jam-scope sanity checks."
+description: "Use when reviewing or refactoring Godot 4 GDScript, scenes or shaders for architecture smells, implicit state machines, coupling, lifecycle and await bugs, Resource sharing, unsafe loading and saves, spawning and pooling mistakes, performance pitfalls, shader errors and over-engineering, including jam-scope sanity checks."
 ---
 
 # Godot 4 Code Review Checklist
@@ -20,7 +20,13 @@ Before reading by hand, run the cheap checks: `godot-strict-checks` (the parser 
 ## Responsibility
 - [ ] A script over ~300 lines, or one handling input, movement, combat, UI and audio together → split into components or rules + view + context.
 - [ ] A `match`/if chain over an enum or flags longer than ~50 lines → State or Strategy.
-- [ ] Boolean trap: `is_dashing`, `is_stunned` and `is_attacking` combined in conditionals → State.
+- [ ] Implicit state machine: the object has modes, but no variable names the current one. Look for:
+  - Boolean trap: `is_dashing`, `is_stunned` and `is_attacking` combined in conditionals, or flags that must be reset together (`is_attacking = false; can_move = true`).
+  - Flag combinations that should be impossible but nothing prevents (`is_dead and is_attacking`), or guards repeated at the top of many functions (`if is_stunned or is_dead: return`).
+  - Mode read from other data: `timer.is_stopped()`, `anim.current_animation == "attack"`, `velocity == Vector2.ZERO`, `target == null` or `phase_step` counters decide what the object does.
+  - Transitions scattered across `_process`, input handlers, signal callbacks and `await` chains, so no single place says what can follow what.
+
+  → an `enum` plus one `match` with `_enter_state()`/`_exit_state()` when there are 3–4 modes; the State pattern (`godot-patterns`) when each mode has its own logic and data. Two modes stay a bool (see Over-engineering).
 - [ ] Gameplay values stored in, or read from, UI or Timer nodes → a rules object owns the value; the view only displays it.
 - [ ] Nodes used only to hold data → Resource or RefCounted.
 - [ ] A subclass that overrides nothing → component or `.tres`.
