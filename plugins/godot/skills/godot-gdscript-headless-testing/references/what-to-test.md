@@ -120,3 +120,15 @@ Also test loading a save from the previous version of the game (keep one as a fi
 ## Frameworks
 
 The runner in `SKILL.md` needs no addon. When a project has hundreds of tests, wants test doubles (mocks, spies) or an editor panel, the GUT and GdUnit4 addons provide them. Check that the addon's release supports your exact Godot version before installing, and keep the CI exit-code check from `SKILL.md`: verify a broken test turns the job red.
+
+### GdUnit4
+
+Names below were checked against the GdUnit4 6.2.3 sources.
+
+- **Running it:** `addons/gdUnit4/runtest.sh --godot_binary "$(which godot)" -a res://test` (or `runtest.cmd` on Windows). It refuses to run under `--headless` unless you add `--ignoreHeadlessMode`, because input simulation needs a display; in CI without one, use Xvfb or accept that input tests are skipped. Check the exit code the same way: break a test and see the job fail.
+- **Structure:** suites extend `GdUnitTestSuite`; tests are `test_*` methods. Create what a test changes in `before_test()` and drop it in `after_test()`; `before()` runs once per suite, so keep only read-only fixtures there. Permutations go in one test with a `test_parameters` argument, or a fuzzer (`Fuzzers.rangei(...)`), instead of copies of the method.
+- **Freeing:** wrap every `Node` or `Object` the test creates in `auto_free()`, and run scenes through `scene_runner("res://….tscn")`, not `add_child()`. GdUnit4 reports orphan nodes per test; treat them as failures.
+- **Loaded Resources:** the same cache rule as the game: `duplicate(true)` a loaded `.tres` before changing it, or one test changes the next.
+- **Input and time:** drive input through the runner (`simulate_action_press()`/`simulate_action_release()`, `simulate_key_pressed()`), release what you press, and wait with `await runner.simulate_frames(n)`, `await_func()` or `await_signal()`, never `OS.delay_msec()` or real timers. Every GdUnit4 call that waits must be awaited, or the test ends before it checks anything.
+- **Signals:** call `monitor_signals(obj)` before the action that emits, then `await assert_signal(obj).is_emitted("died")`; a signal emitted before monitoring is lost.
+- **Assertions:** `assert_int()`, `assert_float(...).is_equal_approx(expected, tolerance)` for computed floats, `assert_str()`, `assert_array()`, and not GDScript's `assert()`, which stops the run with no report. Mocks and spies (`mock()`, `spy()`, `verify()`) are created fresh in each test.
