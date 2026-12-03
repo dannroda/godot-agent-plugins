@@ -14,6 +14,10 @@ import check_project  # noqa: E402
 GODOT = os.environ.get("GODOT", "godot")
 STRICT = """config_version=5
 
+[autoload]
+
+Game="*res://game.gd"
+
 [debug]
 
 gdscript/warnings/untyped_declaration=2
@@ -34,6 +38,8 @@ class CheckProjectTest(unittest.TestCase):
         return root
 
     FILES = {
+        "game.gd": "extends Node\nvar score := 0\n",
+        "uses_autoload.gd": "extends Node\nfunc _ready() -> void:\n\tGame.score += 1\n",
         "enemy.gd": "class_name Enemy extends Node\nfunc die() -> void:\n\tpass\n",
         "uses_enemy.gd": "extends Node\n@export var e: Enemy\nfunc _ready() -> void:\n\te.die()\n",
         "made_up.gd": "extends Node2D\nfunc _ready() -> void:\n\tvar s: Sprite2D = $S\n\ts.velocty = 3\n",
@@ -41,12 +47,14 @@ class CheckProjectTest(unittest.TestCase):
     }
 
     def test_strict_project_catches_made_up_members_only(self):
-        failures = check_project.check(self.make(STRICT, self.FILES), GODOT)
-        self.assertEqual(list(failures), ["res://made_up.gd"])
+        failures, total = check_project.check(self.make(STRICT, self.FILES), GODOT)
+        self.assertEqual(list(failures), ["res://made_up.gd"])  # not uses_autoload.gd
+        self.assertEqual(total, 5)  # addons/ skipped
         self.assertTrue(any("velocty" in line for line in failures["res://made_up.gd"]))
 
     def test_default_warnings_let_made_up_members_through(self):
-        self.assertEqual(check_project.check(self.make("config_version=5\n", self.FILES), GODOT), {})
+        project = STRICT.split("[debug]")[0]
+        self.assertEqual(check_project.check(self.make(project, self.FILES), GODOT)[0], {})
 
 
 if __name__ == "__main__":

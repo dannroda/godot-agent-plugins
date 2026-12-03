@@ -70,7 +70,7 @@ For a block, `@warning_ignore_start("unsafe_method_access")` … `@warning_ignor
 python3 scripts/check_project.py path/to/project          # uses $GODOT or `godot`
 ```
 
-It imports the project first when `.godot/` is missing, so `class_name` types resolve. Under the hood it runs `godot --headless --path PROJECT --check-only --script res://file.gd` per file; that command's exit code is the real signal (`1` on any error). Parsing doesn't run the game: add a headless run or tests (`godot-gdscript-headless-testing` in the `godot` plugin) for behavior.
+It imports the project first when `.godot/` is missing, so `class_name` types resolve, then runs `scripts/compile_scripts.gd` once inside the project, which loads every script with the project's autoloads and warning levels. Don't use `godot --check-only --script file.gd` for this: it doesn't register autoloads, so every script that uses one fails with `Identifier not found`. Loading runs no `_ready()` or `_init()`, but static variable initializers do run. Parsing doesn't run the game: add a headless run or tests (`godot-gdscript-headless-testing` in the `godot` plugin) for behavior.
 
 Run it after every batch of GDScript edits, before saying the change works. In CI, run it after installing Godot, like the repo's own workflow does.
 
