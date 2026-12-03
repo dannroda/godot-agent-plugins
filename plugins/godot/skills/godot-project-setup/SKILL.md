@@ -129,4 +129,4 @@ jobs:
         run: godot --headless --path . --script res://tests/test_runner.gd
 ```
 
-Copy the check scripts into the project (`tools/` here) so CI doesn't depend on where the skills are installed. Add the other checks the same way once the project passes them; a check that fails on every run gets ignored.
+Copy the check scripts into the project (`tools/` here) so CI doesn't depend on where the skills are installed. Copy `check_project.py` together with `compile_scripts.gd`, which it runs from its own folder. Add the other checks the same way once the project passes them; a check that fails on every run gets ignored.
