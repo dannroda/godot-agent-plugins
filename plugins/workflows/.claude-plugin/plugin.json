@@ -1,0 +1,18 @@
+{
+  "name": "workflows",
+  "version": "0.1.2",
+  "description": "Process and shipping skills: game jam, fast prototyping, Steam, itch.io, game design docs.",
+  "author": {
+    "name": "Daniel Rodriguez Aires, Abhishek Barali and the awesome-gamedev-agent-skills contributors"
+  },
+  "homepage": "https://github.com/dannroda/godot-agent-plugins",
+  "repository": "https://github.com/dannroda/godot-agent-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "gamedev",
+    "game-jam",
+    "prototype",
+    "steam",
+    "itch"
+  ]
+}

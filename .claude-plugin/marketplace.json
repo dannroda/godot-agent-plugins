@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Skills for coding agents working on Godot 4 games: GDScript, shaders, C++ GDExtensions, Blender assets and game videos, from the Godot Agent Harness project.",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "plugins": [
     {
       "name": "gdscript",
       "source": "./plugins/gdscript",
-      "description": "Godot 4 GDScript design and review: architecture (Node vs Resource vs RefCounted, scenes, SOLID), how systems talk (signals, EventBus, autoloads, init order), gameplay patterns (state machines, components, pools, commands), data-driven content and saves, a code review checklist, removing slop from generated code, and strict parser checks that reject made-up APIs.",
-      "version": "0.2.0",
+      "description": "Godot 4 GDScript design and review: architecture (Node vs Resource vs RefCounted, scenes, SOLID), how systems talk (signals, EventBus, autoloads, init order), gameplay patterns (state machines, components, pools, commands), data-driven content and saves, a code review checklist, removing slop from generated code, strict parser checks that reject made-up APIs, and written project constraints.",
+      "version": "0.5.1",
       "category": "development",
       "keywords": [
         "godot",
@@ -27,7 +27,7 @@
       "name": "shaders",
       "source": "./plugins/shaders",
       "description": "Non-trivial Godot 4.6+ shaders: coordinate spaces, custom light(), color spaces, normal maps, procedural shapes, vertex effects, post-processing, ray marching. Engine facts compile-checked on 4.6, 4.7 and 4.8.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "development",
       "keywords": [
         "godot",
@@ -69,7 +69,7 @@
       "name": "godot-video",
       "source": "./plugins/godot-video",
       "description": "Make videos from a Godot 4 game using real footage: repeatable Movie Maker capture, trailers, simple synthesized music, requests for external music generators, game design document explainers and code-to-result development films. Needs only Godot, ffmpeg and Python.",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "category": "development",
       "keywords": [
         "godot",
@@ -82,8 +82,8 @@
     {
       "name": "godot-testing",
       "source": "./plugins/godot-testing",
-      "description": "Check a Godot 4 game by running it: repeatable screenshot tests with a diff of what changed, and before and after performance comparisons of frame, GPU and script time, draw calls, nodes and memory.",
-      "version": "0.1.1",
+      "description": "Check a Godot 4 game by running it: repeatable screenshot tests with a diff of what changed, and before and after performance comparisons of frame, GPU and script time, draw calls, nodes and memory, and a check of import settings.",
+      "version": "0.2.1",
       "category": "development",
       "keywords": [
         "godot",
@@ -95,114 +95,62 @@
     },
     {
       "name": "godot",
-      "source": {
-        "source": "github",
-        "repo": "gamedev-skills/awesome-gamedev-agent-skills"
-      },
-      "description": "Godot 4.7 engine skills (GDScript, nodes, physics, shaders, export, C#). From awesome-gamedev-agent-skills (Apache 2.0), installed from its repo.",
-      "author": {
-        "name": "awesome-gamedev-agent-skills contributors"
-      },
-      "homepage": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
-      "license": "Apache-2.0",
+      "source": "./plugins/godot",
+      "description": "Godot 4.7 engine skills (GDScript, C#, scenes, signals, 2D and 3D, physics, UI, shaders, multiplayer, export, headless tests).",
+      "version": "0.6.1",
       "category": "development",
-      "strict": false,
-      "skills": [
-        "./skills/godot/godot-gdscript",
-        "./skills/godot/godot-nodes-scenes",
-        "./skills/godot/godot-signals-groups",
-        "./skills/godot/godot-2d-movement",
-        "./skills/godot/godot-tilemap",
-        "./skills/godot/godot-physics",
-        "./skills/godot/godot-ui-control",
-        "./skills/godot/godot-animation",
-        "./skills/godot/godot-shaders",
-        "./skills/godot/godot-3d-essentials",
-        "./skills/godot/godot-resources",
-        "./skills/godot/godot-audio",
-        "./skills/godot/godot-multiplayer",
-        "./skills/godot/godot-export",
-        "./skills/godot/godot-csharp",
-        "./skills/godot/godot-gdscript-headless-testing"
+      "license": "Apache-2.0",
+      "keywords": [
+        "godot",
+        "gdscript",
+        "nodes",
+        "physics",
+        "export"
       ]
     },
     {
       "name": "disciplines",
-      "source": {
-        "source": "github",
-        "repo": "gamedev-skills/awesome-gamedev-agent-skills"
-      },
-      "description": "Cross-engine concepts: visual assets, AI, procedural gen, dialogue, saves, audio, shaders, physics, level design, and input. From awesome-gamedev-agent-skills (Apache 2.0), installed from its repo.",
-      "author": {
-        "name": "awesome-gamedev-agent-skills contributors"
-      },
-      "homepage": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
-      "license": "Apache-2.0",
+      "source": "./plugins/disciplines",
+      "description": "Game development practice for Godot: game art, AI and behavior trees, procedural generation, dialogue, saves, audio, shaders, physics tuning, level design, input, game feel, cameras, HUD and menus, performance.",
+      "version": "0.2.0",
       "category": "development",
-      "strict": false,
-      "skills": [
-        "./skills/disciplines/create-game-assets",
-        "./skills/disciplines/game-ai",
-        "./skills/disciplines/procedural-gen",
-        "./skills/disciplines/dialogue-systems",
-        "./skills/disciplines/save-systems",
-        "./skills/disciplines/audio-design",
-        "./skills/disciplines/shader-programming",
-        "./skills/disciplines/physics-tuning",
-        "./skills/disciplines/level-design",
-        "./skills/disciplines/input-systems",
-        "./skills/disciplines/game-feel",
-        "./skills/disciplines/game-ui-ux",
-        "./skills/disciplines/camera-systems",
-        "./skills/disciplines/performance-optimization",
-        "./skills/disciplines/ai-behavior-trees-utility-ai"
+      "license": "Apache-2.0",
+      "keywords": [
+        "gamedev",
+        "game-ai",
+        "procedural",
+        "saves",
+        "game-feel"
       ]
     },
     {
       "name": "genres",
-      "source": {
-        "source": "github",
-        "repo": "gamedev-skills/awesome-gamedev-agent-skills"
-      },
-      "description": "Compositional genre templates: platformer, roguelike, RPG, FPS, tower defense, card, visual novel, survival, puzzle. From awesome-gamedev-agent-skills (Apache 2.0), installed from its repo.",
-      "author": {
-        "name": "awesome-gamedev-agent-skills contributors"
-      },
-      "homepage": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
-      "license": "Apache-2.0",
+      "source": "./plugins/genres",
+      "description": "Compositional genre templates: platformer, roguelike, RPG, FPS, tower defense, card, visual novel, survival, puzzle.",
+      "version": "0.1.1",
       "category": "development",
-      "strict": false,
-      "skills": [
-        "./skills/genres/platformer",
-        "./skills/genres/roguelike",
-        "./skills/genres/rpg",
-        "./skills/genres/fps-shooter",
-        "./skills/genres/tower-defense",
-        "./skills/genres/card-game",
-        "./skills/genres/visual-novel",
-        "./skills/genres/survival-crafting",
-        "./skills/genres/puzzle"
+      "license": "Apache-2.0",
+      "keywords": [
+        "gamedev",
+        "genres",
+        "platformer",
+        "roguelike",
+        "rpg"
       ]
     },
     {
       "name": "workflows",
-      "source": {
-        "source": "github",
-        "repo": "gamedev-skills/awesome-gamedev-agent-skills"
-      },
-      "description": "Process and shipping skills: game jam, fast prototyping, Steam, itch.io. From awesome-gamedev-agent-skills (Apache 2.0), installed from its repo.",
-      "author": {
-        "name": "awesome-gamedev-agent-skills contributors"
-      },
-      "homepage": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
-      "license": "Apache-2.0",
+      "source": "./plugins/workflows",
+      "description": "Process and shipping skills: game jam, fast prototyping, Steam, itch.io, game design docs.",
+      "version": "0.1.2",
       "category": "development",
-      "strict": false,
-      "skills": [
-        "./skills/workflows/game-jam",
-        "./skills/workflows/prototype-fast",
-        "./skills/workflows/steam-publish",
-        "./skills/workflows/itch-publish"
+      "license": "Apache-2.0",
+      "keywords": [
+        "gamedev",
+        "game-jam",
+        "prototype",
+        "steam",
+        "itch"
       ]
     }
   ]

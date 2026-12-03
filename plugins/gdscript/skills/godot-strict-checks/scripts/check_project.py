@@ -4,8 +4,11 @@ project's own warning levels, and fails if any file doesn't compile.
 
     python3 check_project.py PROJECT_DIR [--godot PATH]
 
-Skips addons/ and .godot/. Imports the project first when its class cache
-is missing, so `class_name` types resolve. Uses $GODOT, else `godot`.
+Runs compile_scripts.gd once inside the project, so autoloads and
+`class_name` types resolve (`--check-only` sees neither autoloads nor the
+project's other scripts' globals). Skips addons/, hidden folders and folders
+with a .gdignore. Imports the project first when its class cache is
+missing. Uses $GODOT, else `godot`.
 """
 import argparse
 import os
@@ -14,30 +17,31 @@ import sys
 from pathlib import Path
 
 
-def scripts_of(project):
-    for file in sorted(project.rglob("*.gd")):
-        if not {"addons", ".godot"} & set(file.relative_to(project).parts):
-            yield file
+COMPILER = Path(__file__).resolve().parent / "compile_scripts.gd"
 
 
 def run(godot, project, *args):
     return subprocess.run([godot, "--headless", "--path", str(project), *args],
-                          capture_output=True, text=True, timeout=120)
+                          capture_output=True, text=True, timeout=600)
 
 
 def check(project, godot):
-    """Returns {res:// path: [error lines]} for each script that fails."""
+    """Returns ({res:// path: [error lines]} for each script that fails, scripts checked)."""
     if not (project / ".godot" / "global_script_class_cache.cfg").exists():
         run(godot, project, "--import")
-    failures = {}
-    # shortcut: one Godot launch per file (~0.25 s each); fine to a few hundred scripts.
-    for file in scripts_of(project):
-        res = "res://" + file.relative_to(project).as_posix()
-        result = run(godot, project, "--check-only", "--script", res)
-        if result.returncode != 0:
-            failures[res] = [line.strip() for line in (result.stdout + result.stderr).splitlines()
-                             if "SCRIPT ERROR" in line or line.strip().startswith("at: GDScript")]
-    return failures
+    result = run(godot, project, "--script", str(COMPILER))
+    failures, current, lines = {}, None, []
+    for line in result.stderr.splitlines():
+        if line.startswith("CHECK "):
+            current, lines = line[6:].strip(), []
+        elif line.startswith("BROKEN ") and current:
+            failures[current] = lines
+        elif "SCRIPT ERROR" in line or line.strip().startswith("at: GDScript"):
+            lines.append(line.strip())
+    checked = sum(1 for line in result.stderr.splitlines() if line.startswith("CHECK "))
+    if checked == 0 and result.returncode != 0:
+        failures["(runner)"] = [line.strip() for line in (result.stdout + result.stderr).splitlines()[-5:]]
+    return failures, checked
 
 
 def main(argv):
@@ -47,12 +51,11 @@ def main(argv):
     args = parser.parse_args(argv)
     if not (args.project / "project.godot").is_file():
         parser.error(f"no project.godot in {args.project}")
-    failures = check(args.project.resolve(), args.godot)
+    failures, total = check(args.project.resolve(), args.godot)
     for res, lines in failures.items():
         print(f"FAIL {res}")
         for line in lines:
             print(f"  {line}")
-    total = sum(1 for _ in scripts_of(args.project))
     print(f"{len(failures)} of {total} scripts failed")
     return 1 if failures else 0
 

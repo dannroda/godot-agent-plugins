@@ -1,6 +1,6 @@
 ---
 name: "godot-strict-checks"
-description: "Use when setting up or running checks that make the Godot 4 GDScript parser reject sloppy or made-up code: warning levels raised to errors (untyped declarations, unsafe method and property access, unused variables), checking every script headlessly with --check-only, a CI step, adopting strict warnings in an existing project, and @warning_ignore with a reason. Run it after an agent writes or edits GDScript."
+description: "Use when setting up or running checks that make the Godot 4 GDScript parser reject sloppy or made-up code: warning levels raised to errors (untyped declarations, unsafe method and property access, unused variables), checking every script headlessly with --check-only, signal connections in scenes to methods or signals that don't exist, a CI step, adopting strict warnings in an existing project, and @warning_ignore with a reason. Run it after an agent writes or edits GDScript."
 ---
 
 # Strict GDScript checks
@@ -70,11 +70,30 @@ For a block, `@warning_ignore_start("unsafe_method_access")` … `@warning_ignor
 python3 scripts/check_project.py path/to/project          # uses $GODOT or `godot`
 ```
 
-It imports the project first when `.godot/` is missing, so `class_name` types resolve. Under the hood it runs `godot --headless --path PROJECT --check-only --script res://file.gd` per file; that command's exit code is the real signal (`1` on any error). Parsing doesn't run the game: add a headless run or tests (`godot-gdscript-headless-testing` in the `godot` plugin) for behavior.
+It imports the project first when `.godot/` is missing, so `class_name` types resolve, then runs `scripts/compile_scripts.gd` once inside the project, which loads every script with the project's autoloads and warning levels. Don't use `godot --check-only --script file.gd` for this: it doesn't register autoloads, so every script that uses one fails with `Identifier not found`. Loading runs no `_ready()` or `_init()`, but static variable initializers do run. Parsing doesn't run the game: add a headless run or tests (`godot-gdscript-headless-testing` in the `godot` plugin) for behavior.
 
 Run it after every batch of GDScript edits, before saying the change works. In CI, run it after installing Godot, like the repo's own workflow does.
 
-## 4. Existing projects
+## 4. Check the scene connections
+
+The parser never reads `.tscn` files. A signal connected in the editor to a method that was renamed later loads with an error in the Output panel and then does nothing in the game. `scripts/check_scenes.gd` reads every scene's connections without running anything:
+
+```bash
+godot --headless --import --path path/to/project              # once, so uids resolve
+godot --headless --path path/to/project --script /abs/path/to/check_scenes.gd
+```
+
+| Rule | Finds |
+|---|---|
+| `missing-method` | A `[connection]` whose target has no such method in its script, the scripts it extends, or its engine class |
+| `missing-signal` | A `[connection]` from a node that has no such signal |
+| `scene-load` | A scene that doesn't load as a `PackedScene` |
+
+It skips `addons/`, hidden folders and folders with a `.gdignore`, and exits 1 if it finds anything. A node inside an instanced or inherited scene, or with a C# script, isn't checked, because the scene file alone doesn't say what it is.
+
+Broken paths and uids, connections to nodes that don't exist, path case mismatches and orphan `.uid`/`.import` files are covered by `check_godot_project.py` in `godot-nodes-scenes`, which needs no Godot. `check_scenes.gd` skips scenes with a missing dependency and says how many; run that script for them. In CI, run all three: `check_project.py`, `check_godot_project.py` and `check_scenes.gd`.
+
+## 5. Existing projects
 
 Turning everything to `2` at once can stop a big project from loading. Instead:
 1. Set the warnings to `1`, run the project once, and count them per file in the Output panel or the check script.

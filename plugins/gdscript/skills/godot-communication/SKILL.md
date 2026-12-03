@@ -5,7 +5,7 @@ description: "Use for how Godot 4 systems talk and live globally: signal design,
 
 # Godot 4 Communication & Global Systems
 
-Use statically typed GDScript throughout, targeting Godot 4.6+. Pattern implementations (FSM, strategy, components, factories, pools, commands) live in `godot-patterns`; this skill covers how those pieces talk to each other and which systems are allowed to be global.
+Use statically typed GDScript throughout, targeting Godot 4.6+. Pattern implementations (FSM, strategy, components, factories, pools, commands) live in `godot-patterns`; this skill covers how those pieces talk to each other and which systems are allowed to be global. Signal and group syntax, and `connect()` flags, are in `godot-signals-groups`.
 
 ## 1. The routing rule: call down, signal up, event out
 

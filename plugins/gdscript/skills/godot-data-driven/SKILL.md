@@ -5,7 +5,7 @@ description: "Use for deep work on data-driven Godot 4 content and gameplay-logi
 
 # Godot 4 Data-Driven Design
 
-Detailed version of the data and macro-architecture sections of `godot-architecture`.
+Detailed version of the data and macro-architecture sections of `godot-architecture`. Custom Resource basics are in `godot-resources`; engine-neutral save design (slots, autosave, what to store) in `save-systems`.
 Core idea: code defines the **rules** (hard architecture); data defines the **content** (soft architecture). New content takes a new file, not new code. Gameplay rules live in plain objects; nodes only display them.
 
 Book for "Deeper" pointers: *Godot 4 Best Practices* ("BP" below; page numbers are the PDF edition's).
@@ -170,7 +170,7 @@ Rules:
 - Domain classes are `RefCounted`, not `Node`. A `Node` with a required-argument `_init()` cannot be placed in a scene or duplicated; if it must be a Node, use `setup(...)`.
 - Gameplay state is not global. The match context holds it and injects it; the main menu cannot reach it. Global autoloads are for stateless services (audio, persistence, content DB).
 - A missing cosmetic node must not stop the rules: rules never call presentation, so a deleted `AudioStreamPlayer` can't abort a score update halfway.
-- Domain rules are tested headlessly with fake state (see `godot-gdscript-headless-testing` (awesome-gamedev-agent-skills)).
+- Domain rules are tested headlessly with fake state (see `godot-gdscript-headless-testing` in the `godot` plugin).
 
 God-class smell: one script does input + math + UI + audio + save, has a dozen unrelated `@onready` paths, or listens to a global event bus for everything. Refactor recipe and full code: `references/gameplay-layers.md`.
 

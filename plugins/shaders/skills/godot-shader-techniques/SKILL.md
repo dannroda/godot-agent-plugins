@@ -1,6 +1,6 @@
 ---
 name: "godot-shader-techniques"
-description: "Use when writing or debugging non-trivial Godot 4.6+ shaders (.gdshader/.gdshaderinc): coordinate spaces and matrices, custom light() (toon, Blinn-Phong, rim/Fresnel, anisotropic, hemispheric), linear vs sRGB and source_color, normal maps and TBN, procedural SDF shapes and masks, TIME animation, vertex displacement/wind/billboards, rotations and quaternions, full-screen post-processing, palette/retro filters, Shadertoy ports, transparency/depth/sorting, ray marching, sampler3D, stencil. Complements a basic Godot shaders skill such as godot-shaders (awesome-gamedev-agent-skills)."
+description: "Use when writing or debugging non-trivial Godot 4.6+ shaders (.gdshader/.gdshaderinc): coordinate spaces and matrices, custom light() (toon, Blinn-Phong, rim/Fresnel, anisotropic, hemispheric), linear vs sRGB and source_color, normal maps and TBN, procedural SDF shapes and masks, TIME animation, vertex displacement/wind/billboards, rotations and quaternions, full-screen post-processing, palette/retro filters, Shadertoy ports, transparency/depth/sorting, ray marching, sampler3D, stencil. Complements a basic Godot shaders skill such as godot-shaders (the godot plugin)."
 ---
 
 # Godot Shader Techniques (4.6+)

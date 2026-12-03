@@ -1,0 +1,18 @@
+{
+  "name": "godot",
+  "version": "0.6.1",
+  "description": "Godot 4.7 engine skills (GDScript, C#, scenes, signals, 2D and 3D, physics, UI, shaders, multiplayer, export, headless tests).",
+  "author": {
+    "name": "Daniel Rodriguez Aires, Abhishek Barali and the awesome-gamedev-agent-skills contributors"
+  },
+  "homepage": "https://github.com/dannroda/godot-agent-plugins",
+  "repository": "https://github.com/dannroda/godot-agent-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "godot",
+    "gdscript",
+    "nodes",
+    "physics",
+    "export"
+  ]
+}
