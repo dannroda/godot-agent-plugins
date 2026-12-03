@@ -1,6 +1,6 @@
 {
   "name": "gdscript",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Godot 4 GDScript design and review: architecture (Node vs Resource vs RefCounted, scenes, SOLID), how systems talk (signals, EventBus, autoloads, init order), gameplay patterns (state machines, components, pools, commands), data-driven content and saves, a code review checklist, removing slop from generated code, and strict parser checks that reject made-up APIs.",
   "author": {
     "name": "Daniel Rodriguez Aires"

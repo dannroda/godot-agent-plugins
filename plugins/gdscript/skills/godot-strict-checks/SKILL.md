@@ -1,6 +1,6 @@
 ---
 name: "godot-strict-checks"
-description: "Use when setting up or running checks that make the Godot 4 GDScript parser reject sloppy or made-up code: warning levels raised to errors (untyped declarations, unsafe method and property access, unused variables), checking every script headlessly with --check-only, a CI step, adopting strict warnings in an existing project, and @warning_ignore with a reason. Run it after an agent writes or edits GDScript."
+description: "Use when setting up or running checks that make the Godot 4 GDScript parser reject sloppy or made-up code: warning levels raised to errors (untyped declarations, unsafe method and property access, unused variables), checking every script headlessly with --check-only, signal connections in scenes to methods that don't exist and broken scene dependencies, a CI step, adopting strict warnings in an existing project, and @warning_ignore with a reason. Run it after an agent writes or edits GDScript."
 ---
 
 # Strict GDScript checks
@@ -74,7 +74,26 @@ It imports the project first when `.godot/` is missing, so `class_name` types re
 
 Run it after every batch of GDScript edits, before saying the change works. In CI, run it after installing Godot, like the repo's own workflow does.
 
-## 4. Existing projects
+## 4. Check the scenes
+
+The parser never reads `.tscn` files. A signal connected in the editor to a method that was renamed later, or a scene pointing at a deleted texture, loads with an error in the Output panel and fails silently in the game. `scripts/check_scenes.gd` reads every scene and resource without running anything:
+
+```bash
+godot --headless --import --path path/to/project              # once, so uids resolve
+godot --headless --path path/to/project --script /abs/path/to/check_scenes.gd
+```
+
+| Rule | Finds |
+|---|---|
+| `missing-method` | A `[connection]` whose target has no such method in its script, the scripts it extends, or its engine class |
+| `missing-signal` | A `[connection]` from a node that has no such signal |
+| `missing-dependency` | An `ext_resource` whose path doesn't exist and whose uid points nowhere (a path that moved but whose uid still resolves is fine) |
+| `scene-load` | A scene that doesn't load as a `PackedScene` |
+| `orphan-sidecar` | A `.uid` or `.import` file whose source file is gone, usually left by a move outside the editor |
+
+It skips `addons/`, `.godot/` and folders with a `.gdignore`, and exits 1 if it finds anything. A node inside an instanced or inherited scene, or with a C# script, isn't checked, because the scene file alone doesn't say what it is. Run it with `check_project.py` in CI.
+
+## 5. Existing projects
 
 Turning everything to `2` at once can stop a big project from loading. Instead:
 1. Set the warnings to `1`, run the project once, and count them per file in the Output panel or the check script.
