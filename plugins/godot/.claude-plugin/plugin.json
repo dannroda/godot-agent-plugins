@@ -1,6 +1,6 @@
 {
   "name": "godot",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Godot 4.7 engine skills (GDScript, C#, scenes, signals, 2D and 3D, physics, UI, shaders, multiplayer, export, headless tests).",
   "author": {
     "name": "Daniel Rodriguez Aires, Abhishek Barali and the awesome-gamedev-agent-skills contributors"

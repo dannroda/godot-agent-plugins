@@ -157,6 +157,8 @@ The `run:` step fails on a non-zero exit code by itself; the discipline lives in
 
 ## Related skills
 
+- `references/what-to-test.md`: what's worth testing in a game, and how to make rules,
+  randomness, time, signals, input and saves testable.
 - `godot-gdscript`: language rules, plus a compile check for every script in the project.
 - `godot-2d-movement`, `godot-animation`: ready-made headless tests for controllers and
   animation states that plug into this runner.
