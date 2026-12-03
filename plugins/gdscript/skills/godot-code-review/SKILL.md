@@ -1,11 +1,11 @@
 ---
 name: "godot-code-review"
-description: "Use when reviewing or refactoring Godot 4 GDScript, scenes or shaders for architecture smells, implicit state machines, coupling, lifecycle and await bugs, Resource sharing, unsafe loading and saves, spawning and pooling mistakes, performance pitfalls, shader errors and over-engineering, including jam-scope sanity checks."
+description: "Use when reviewing or refactoring Godot 4 GDScript, scenes or shaders for architecture smells, implicit state machines, coupling, UI and input routing, audio buses, physics misuse, Git hygiene, lifecycle and await bugs, Resource sharing, unsafe loading and saves, spawning and pooling mistakes, performance pitfalls, shader errors and over-engineering, including jam-scope sanity checks."
 ---
 
 # Godot 4 Code Review Checklist
 
-Report findings ranked by impact. For each one, give the file and line, the smell, a concrete failure scenario and the smallest fix. Point to the skill that holds the fix pattern: `godot-architecture`, `godot-patterns`, `godot-communication`, `godot-data-driven` or `godot-shader-techniques`. Don't suggest a pattern the project's scope doesn't justify.
+Report findings ranked by impact. For each one, give the file and line, the smell, a concrete failure scenario and the smallest fix. Point to the skill that holds the fix pattern: `godot-architecture`, `godot-patterns`, `godot-communication`, `godot-data-driven` or `godot-shader-techniques`. When the project has a constraints folder (`godot-constraints`), check its rules too, and cite the rule number. Don't suggest a pattern the project's scope doesn't justify.
 
 Before reading by hand, run the cheap checks: `godot-strict-checks` (the parser rejects made-up members and untyped code) and `godot-deslop`'s `find_slop.py` (template comments, empty callbacks, defensive noise). Spend the review on what they can't see.
 
@@ -46,6 +46,8 @@ Before reading by hand, run the cheap checks: `godot-strict-checks` (the parser 
 - [ ] Spawn transform set with `global_*` before `add_child` (silently wrong in 2D, an error in 3D), or after it (`_ready` runs at the origin) → set the local transform before adding (`parent.to_local(world_pos)`).
 - [ ] An `add_child` of a physics node, or toggling `disabled`/`monitoring`, inside `body_entered`/`area_entered` → `call_deferred` / `set_deferred`.
 - [ ] `await` inside `_ready` → an explicit async `start()`.
+- [ ] A `@tool` script that changes gameplay state or spawns nodes in the editor (opening the scene makes a diff) → `if Engine.is_editor_hint(): return` in runtime code.
+- [ ] A required `@export` left empty fails only during play → `_get_configuration_warnings()` in a `@tool` script, or `assert()` in `_ready()`.
 
 ## Signals, await and autoloads
 - [ ] `await` on a signal of an object that may be freed (tween, enemy, UI), or a queue awaiting a tween → race it against a timeout, and re-validate with `is_instance_valid()` after the await.
@@ -70,6 +72,25 @@ Before reading by hand, run the cheap checks: `godot-strict-checks` (the parser 
 - [ ] `var t: Array[int] = json_array` → `t.assign(json_array)` and check the size.
 - [ ] Enums saved as ints → save the name.
 - [ ] `FileAccess.file_exists("res://…tres")` or `DirAccess` scans of `res://` with no `.remap` handling → `ResourceLoader.exists()` / `ResourceLoader.list_directory()`; `Image.load("res://…png")` → `load()` the imported texture.
+
+## UI and input
+- [ ] UI positioned or sized in pixels from code, or fixed offsets outside containers → containers, anchors, `size_flags`, `custom_minimum_size`.
+- [ ] The same `theme_override_*` repeated on many nodes → a shared `Theme` with `theme_type_variation`.
+- [ ] Decorative `Control`s (backgrounds, icons, overlays) left at `MOUSE_FILTER_STOP` → `MOUSE_FILTER_IGNORE`; wrappers `MOUSE_FILTER_PASS`.
+- [ ] Gameplay input in `_input()` → `_unhandled_input()`, so clicks and typing in the UI don't also fire gameplay.
+- [ ] Menus with no keyboard or gamepad path: no `grab_focus()` when they open, wrong focus order → `focus_mode`, `focus_neighbor_*`, `grab_focus()`.
+
+## Audio, animation and tweens
+- [ ] Category volume set through `volume_db` on each player → named buses; sliders through `AudioServer.set_bus_volume_linear()` or `linear_to_db()`.
+- [ ] A property written in `_process()` that an `AnimationPlayer` on the same node also animates → move one to another node, or blend in an `AnimationTree`.
+- [ ] `get_tree().create_tween()` for a node's own effect, or a new tween started on a property another tween still animates → `create_tween()` on the node, keep it, `kill()` the old one.
+- [ ] Heavy shaders or particles first shown during play (a hitch on first use) → show them once during loading.
+
+## Physics
+- [ ] A physics body or `CollisionShape` with non-uniform or changing scale → scale 1; resize the shape resource; scale only visuals.
+- [ ] `global_position`/`global_transform` written on an active `RigidBody` → impulses, or `state.transform` in `_integrate_forces()`.
+- [ ] `collision_mask = 5` and other integer masks in code → named layers and `set_collision_mask_value()` with constants.
+- [ ] `intersect_ray()`/`intersect_shape()` outside `_physics_process()` → move it there, or a `RayCast`/`ShapeCast` node.
 
 ## Saves and external files (security)
 - [ ] `load()` of `.tres`/`.res`, `ConfigFile`, `str_to_var` or `get_var(true)` on `user://` or downloaded files → JSON plus validation (all of these can run embedded scripts).
@@ -119,9 +140,11 @@ Before reading by hand, run the cheap checks: `godot-strict-checks` (the parser 
 - [ ] Ray-march loops with `texture()`, no early out and no box or depth bound → `textureLod`, an early exit, a slab test, the scene-depth limit.
 - [ ] Specular denominators without `max(..., 1e-4)`; `RIM`/`ANISOTROPY`/`CLEARCOAT` set while a custom `light()` exists (they do nothing); `#define` macros for helpers → guards; implement them yourself; typed functions.
 
-## Agents editing the project
+## Files, Git and agents editing the project
 - [ ] With editor tools available (`godot.*` MCP tools), `.tscn`/`.uid`/`.import` written by hand, or project files written from the shell → use the scene tools for scenes and the file tools for scripts.
 - [ ] Files moved outside the editor without their `.uid`, or with stale `path=` references → move them together and fix the references, or move them in the FileSystem dock.
+- [ ] Authored scenes or resources saved as binary `.scn`/`.res`, or `.godot/` committed → `.tscn`/`.tres`; `.godot/` in `.gitignore`; commit `.import` and `.uid` files with their sources.
+- [ ] One `.tscn` holding unrelated systems and big inline sub-resources, edited by several people → split into scenes and external `.tres` files.
 
 ## Over-engineering and generated-code noise (flag these too; fixes in `godot-deslop`)
 - [ ] A pattern with a single implementation and no planned second one.
