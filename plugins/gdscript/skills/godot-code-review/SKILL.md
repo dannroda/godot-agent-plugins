@@ -9,6 +9,8 @@ Report findings ranked by impact. For each one, give the file and line, the smel
 
 Before reading by hand, run the cheap checks: `godot-strict-checks` (the parser rejects made-up members and untyped code) and `godot-deslop`'s `find_slop.py` (template comments, empty callbacks, defensive noise). Spend the review on what they can't see.
 
+`python3 scripts/find_implicit_states.py res_folder_or_files...` lists candidates for the implicit state machine item below: flags set together in two or more functions, the same flags tested together in two or more conditions, modes read from an animation, timer or player, and state variables compared to strings. It skips `addons/`, `.godot/` and test files, and exits 1 when it finds something. Each finding is a candidate, not a verdict: a dirty flag set beside its data is fine. Put `# nostate` on a line to keep it.
+
 ## Coupling
 - [ ] `get_parent()`, `owner.` or `get_node("../..")` used to call behavior, or a child assuming its parent has a method (`get_parent().die()`) → emit a signal; the parent connects.
 - [ ] Long hardcoded paths (`$"../../UI/HUD/Label"`) → `@export` reference, `%UniqueName` inside the same scene, or a signal.

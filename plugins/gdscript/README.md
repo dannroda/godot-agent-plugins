@@ -6,7 +6,7 @@ Skills for designing and reviewing Godot 4 GDScript:
 - `godot-communication`: signals, await lifetimes, deferred calls, EventBus, autoloads and services, init order.
 - `godot-patterns`: state machines, strategies, components, spawners and pools, builders, commands and undo.
 - `godot-data-driven`: custom Resources and their traps, content databases, JSON/CSV with validation, saves, mods, splitting god classes.
-- `godot-code-review`: a review checklist for scripts, scenes and shaders.
+- `godot-code-review`: a review checklist for scripts, scenes and shaders. Includes `find_implicit_states.py`, which lists flags and string modes that make a state machine nobody named.
 - `godot-deslop`: write the smallest GDScript that works, and clean up generated or bloated code without changing behavior. Includes `find_slop.py`, a checker for noise the parser accepts.
 - `godot-strict-checks`: warning levels that make the parser reject made-up methods and untyped code, and `check_project.py`, which parses every script headlessly for CI.
 
