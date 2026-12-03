@@ -9,5 +9,5 @@ Issues and pull requests are welcome: a wrong engine fact, a pattern that mislea
 - Don't paste text or code from books, courses or other skills. Cite them by title, chapter and page.
 - A skill that needs another one names it in the text and in the plugin's README, because agents can install skills one at a time.
 - Run `claude plugin validate .` and `claude plugin validate plugins/<name>` before opening the PR. CI runs the same checks, plus the `test_*.py` files in each skill and a compile check of its `.gd` scripts (`scripts/check_gd_scripts.gd`).
-- The `godot`, `disciplines`, `genres` and `workflows` entries point at awesome-gamedev-agent-skills. Don't edit them by hand: run `python3 scripts/sync_upstream.py` when that repo adds or renames skills. Fixes to those skills go to that repo.
+- The `godot`, `disciplines`, `genres` and `workflows` plugins came from awesome-gamedev-agent-skills under Apache 2.0. Edit them like the rest, keep their `LICENSE` and `NOTICE`, and keep new files in them under Apache 2.0.
 - Bump `version` in the plugin's `plugin.json` and its marketplace entry when its skills change, so installed copies update.

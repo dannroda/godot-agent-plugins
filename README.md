@@ -11,16 +11,16 @@ Skills for coding agents working on Godot 4 games. They come from the [Godot Age
 | `godot-video` | `godot-capture`, `godot-trailer`, `game-music`, `trailer-music`, `godot-gdd`, `godot-gamedev` | Videos from real footage of your game: repeatable capture, trailers with structured prompt and cue analysis, simple generated music, design document checks and explainers, and development films. Needs only Godot, ffmpeg and Python. |
 | `godot-testing` | `godot-visual-test`, `godot-performance` | Check the game by running it: screenshot tests against approved images, and before and after performance comparisons. |
 
-These skills go past the basics. For the basics, the Claude Code marketplace also lists four plugins from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache 2.0). They install straight from that repo, so you get its updates; nothing is copied here.
+Four more plugins cover the basics. They started as a copy of [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache 2.0, commit `93d39af`) and are maintained here now; each keeps its `LICENSE` and `NOTICE`.
 
-| Plugin | For |
-|---|---|
-| `godot` | Godot basics: GDScript, nodes and scenes, signals, physics, UI, animation, shaders, export, headless tests. |
-| `disciplines` | Engine-neutral practice: game AI, procedural generation, saves, game feel, cameras, input, audio, performance. |
-| `genres` | Genre playbooks: platformer, roguelike, RPG, FPS, card game, puzzle… |
-| `workflows` | Game jams, fast prototypes, publishing on Steam and itch.io. |
+| Plugin | Skills | For |
+|---|---|---|
+| `godot` | `godot-gdscript`, `godot-nodes-scenes`, `godot-signals-groups`, `godot-2d-movement`, `godot-tilemap`, `godot-physics`, `godot-ui-control`, `godot-animation`, `godot-shaders`, `godot-3d-essentials`, `godot-resources`, `godot-audio`, `godot-multiplayer`, `godot-export`, `godot-csharp`, `godot-gdscript-headless-testing` | Godot basics: GDScript, nodes and scenes, signals, physics, UI, animation, shaders, export, headless tests. |
+| `disciplines` | `create-game-assets`, `game-ai`, `procedural-gen`, `dialogue-systems`, `save-systems`, `audio-design`, `shader-programming`, `physics-tuning`, `level-design`, `input-systems`, `game-feel`, `game-ui-ux`, `camera-systems`, `performance-optimization`, `ai-behavior-trees-utility-ai` | Engine-neutral practice: game AI, procedural generation, saves, game feel, cameras, input, audio, performance. |
+| `genres` | `platformer`, `roguelike`, `rpg`, `fps-shooter`, `tower-defense`, `card-game`, `visual-novel`, `survival-crafting`, `puzzle` | Genre playbooks. |
+| `workflows` | `game-jam`, `prototype-fast`, `steam-publish`, `itch-publish`, `game-docs` | Game jams, fast prototypes, publishing on Steam and itch.io, game design documents. |
 
-If you already installed them from the awesome-gamedev-agent-skills marketplace, keep one copy: the skills are the same.
+If you installed these from the awesome-gamedev-agent-skills marketplace, keep one copy: the skill names are the same.
 
 ## Install
 
@@ -43,6 +43,9 @@ In Claude Code, as plugins:
 /plugin install blender@godot-agent
 /plugin install godot-video@godot-agent
 /plugin install godot-testing@godot-agent
+/plugin install disciplines@godot-agent
+/plugin install genres@godot-agent
+/plugin install workflows@godot-agent
 ```
 
 Or from a terminal: `claude plugin marketplace add dannroda/godot-agent-plugins`, then `claude plugin install gdscript@godot-agent`.
@@ -57,6 +60,10 @@ agy plugin install godot-agent-plugins/plugins/gdextension
 agy plugin install godot-agent-plugins/plugins/blender
 agy plugin install godot-agent-plugins/plugins/godot-video
 agy plugin install godot-agent-plugins/plugins/godot-testing
+agy plugin install godot-agent-plugins/plugins/godot
+agy plugin install godot-agent-plugins/plugins/disciplines
+agy plugin install godot-agent-plugins/plugins/genres
+agy plugin install godot-agent-plugins/plugins/workflows
 ```
 
 ## Sources
@@ -73,4 +80,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except the `godot`, `disciplines`, `genres` and `workflows` plugins: Apache 2.0, see the `LICENSE` and `NOTICE` in each.
