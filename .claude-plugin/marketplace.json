@@ -112,7 +112,7 @@
       "name": "disciplines",
       "source": "./plugins/disciplines",
       "description": "Game development practice for Godot: game art, AI and behavior trees, procedural generation, dialogue, saves, audio, shaders, physics tuning, level design, input, game feel, cameras, HUD and menus, performance.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "development",
       "license": "Apache-2.0",
       "keywords": [
