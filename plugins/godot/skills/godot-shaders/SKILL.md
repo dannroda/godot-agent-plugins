@@ -181,6 +181,8 @@ by smoke-running that scene (`--scene res://... --quit-after 10`) and grepping t
 ## Related skills
 
 - `shader-programming` for the effect technique (dissolve, outline, fresnel, vignette).
+- `godot-shader-techniques` for non-trivial Godot shaders: spaces, custom `light()`, normal
+  maps, vertex effects, post-processing, ray marching.
 - `godot-3d-essentials` for materials, environment and where spatial shaders live.
 - `godot-ui-control` for applying shaders to UI.
 - `godot-gdscript-headless-testing` to run Pattern 4 in CI.

@@ -219,6 +219,8 @@ Point `res://save.gd` at the game's own save script. The truncated file makes Go
 ## Related skills
 
 - `godot-resources`: the data model you serialize.
+- `godot-data-driven`: Godot save files in depth, and why `.tres`, `str_to_var` and `get_var(true)`
+  must never load player files.
 - `procedural-gen`: saving the seed and generator version instead of the world.
 - `rpg`, `survival-crafting`, `visual-novel`: what each genre puts in the save.
 - `steam-publish`: the Steamworks app admin pages where Steam Cloud is configured.

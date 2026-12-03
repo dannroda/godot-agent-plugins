@@ -5,7 +5,7 @@ description: "Use when checking a game design document (GDD) against a Godot pro
 
 # Godot GDD
 
-The most useful thing about a design document is knowing how far to trust it. This skill compares the document with the game, then optionally explains both on video.
+The most useful thing about a design document is knowing how far to trust it. This skill compares the document with the game, then optionally explains both on video. To write or update the document itself, use `game-docs`.
 
 If there are several design documents and none is clearly current, ask which one counts.
 

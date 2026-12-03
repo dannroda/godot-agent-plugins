@@ -7,7 +7,7 @@ description: "Use when implementing or refactoring gameplay systems in Godot 4: 
 
 Use statically typed GDScript, targeting Godot 4.6+. Each pattern below has a skeleton, its Godot traps and a "when not" line. Read the "when not" line before reaching for the pattern.
 
-How the pieces talk (signals, EventBus, relays, await lifetimes, autoloads, services such as pooled audio and scene loading) is covered in **`godot-communication`**. This skill doesn't repeat it.
+How the pieces talk (signals, EventBus, relays, await lifetimes, autoloads, services such as pooled audio and scene loading) is covered in **`godot-communication`**. This skill doesn't repeat it. Choosing between an FSM, a behavior tree and utility AI for enemies is in `game-ai`.
 
 ## 0. Pick by smell
 
@@ -264,6 +264,6 @@ Deeper: Godot 4 Best Practices ch.10 "Understanding the Command Pattern" to "Act
 
 ## 8. Testing
 
-Domain objects, strategies, commands and components are testable without full scenes. Build them with fakes (a `RefCounted` or minimal node with the same methods, or a subclass of the `@abstract` contract), run the action, and assert the result. Test failure paths too: freed actor, missing scene, empty pool, empty undo stack, a command that never finishes (it must time out). Headless runner setup: `godot-gdscript-headless-testing` (awesome-gamedev-agent-skills).
+Domain objects, strategies, commands and components are testable without full scenes. Build them with fakes (a `RefCounted` or minimal node with the same methods, or a subclass of the `@abstract` contract), run the action, and assert the result. Test failure paths too: freed actor, missing scene, empty pool, empty undo stack, a command that never finishes (it must time out). Headless runner setup: `godot-gdscript-headless-testing` (the `godot` plugin).
 
 Deeper: Godot 4 Best Practices ch.10 "Testing Command and Service patterns", PDF pp. 281–283

@@ -172,6 +172,8 @@ state it should change.
 - `godot-nodes-scenes` for autoloads used as global event buses, and the checker.
 - `godot-gdscript-headless-testing` to keep Pattern 4 in CI.
 - `game-ai` for state machines that drive and consume these events.
+- `godot-communication` for designing how systems talk: await lifetimes, event bus namespaces
+  and relays, autoloads as services, init order and races.
 
 ## Version notes
 

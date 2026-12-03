@@ -18,7 +18,7 @@ Steps for each mode in SKILL.md's workflow. Read only the section you need. "The
 3. **Write `GDD.md`** from `references/gdd-template.md` in the docs folder. Aim for one page, around 100 lines: if a section grows past a screen, that detail belongs in a feature note. The summary, pillars and core loop must state the actual design in concrete words (what the player spends, does, risks and wins), not placeholders.
 4. **Design the core; don't hand back a template.** A draft the user can react to beats an empty form. For the 2 or 3 features the core loop needs (the ones milestone 1 builds), write `features/<slug>/design.md` from `references/feature-templates.md` with a concrete first proposal: rules, starting numbers, how a fight or level is won and lost. Mark every value the user didn't give `[ASSUMPTION]` so they can change it. Set those rows to `designed`. Every other row stays `idea`, with a one-line summary and no folder.
    - **The game already has code:** features that are built get status `implemented` and a note whose numbers are read from the code. Don't write their `implementation.md` or `testing.md` in this pass; offer them as the next step. The checker's `feature-doc-missing` warnings for those features are expected then, and say so in the handoff.
-5. **Verify and hand off.** Say which values are assumptions, and name one next step only if it isn't obvious (usually prototyping the core loop with `$prototype-fast`). Don't start coding in the same turn unless the user asked.
+5. **Verify and hand off.** Say which values are assumptions, and name one next step only if it isn't obvious (usually prototyping the core loop with `prototype-fast`). Don't start coding in the same turn unless the user asked.
 
 ## Mode B: New feature
 

@@ -128,6 +128,8 @@ func flash() -> void:
 - `godot-nodes-scenes`: scene trees, instancing, autoloads and node paths.
 - `godot-resources`: custom `Resource` classes with `class_name`.
 - `godot-gdscript-headless-testing`: test runners and CI.
+- `godot-strict-checks`: warning levels that make the parser reject made-up members, and a CI
+  check; `godot-deslop`: cutting generated-code noise.
 - `godot-csharp`: the same engine through C#.
 
 ## Version notes

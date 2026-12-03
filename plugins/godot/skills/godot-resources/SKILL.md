@@ -152,6 +152,8 @@ func _initialize() -> void:
 - `godot-gdscript` for the `@export` annotations that define resource fields.
 - `godot-nodes-scenes` for instancing scenes vs sharing resource data, and the checker.
 - `save-systems` for persisting runtime progress (separate from static data).
+- `godot-data-driven` for content databases, validated JSON/CSV import, mods, and the
+  sharing and caching traps in depth.
 - `godot-gdscript-headless-testing` to keep data tests in CI.
 
 ## Version notes

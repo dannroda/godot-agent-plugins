@@ -160,6 +160,9 @@ func go_to_level_2() -> void:
 ## Related skills
 
 - `godot-gdscript` for language, lifecycle and `@onready`.
+- `godot-strict-checks`: `check_scenes.gd` checks that the methods and signals in scene
+  connections exist, which this skill's checker doesn't; `godot-architecture` for structuring
+  scenes, components and inheritance.
 - `godot-signals-groups` to decouple instanced scenes from their spawner.
 - `godot-resources` to share data between instances without duplicating it.
 - `godot-gdscript-headless-testing` to turn the smoke run into a CI test.

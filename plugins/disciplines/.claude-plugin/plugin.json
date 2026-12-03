@@ -1,6 +1,6 @@
 {
   "name": "disciplines",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Cross-engine concepts: game art, AI and behavior trees, procedural generation, dialogue, saves, audio, shaders, physics tuning, level design, input, game feel, cameras, HUD and menus, performance.",
   "author": {
     "name": "Daniel Rodriguez Aires, Abhishek Barali and the awesome-gamedev-agent-skills contributors"

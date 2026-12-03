@@ -13,7 +13,7 @@ Keep a game's design written down in as few words as will stay true. The GDD is 
 
 ## When to use
 
-Run only when the user asked for game design docs, or when the project already has a GDD and a feature is being designed, changed, built or cut. A request to build a game or a feature is not a request for docs: let the engine and genre skills build it (through `$router`) and offer docs in one line at the end. Level layouts go to `$level-design`; READMEs, API docs and code comments are not this skill's job.
+Run only when the user asked for game design docs, or when the project already has a GDD and a feature is being designed, changed, built or cut. A request to build a game or a feature is not a request for docs: let the engine and genre skills build it and offer docs in one line at the end. Level layouts go to `level-design`; READMEs, API docs and code comments are not this skill's job.
 
 ## Workflow
 
@@ -85,7 +85,8 @@ Write more only when the user asks for it. A plan for code that doesn't exist ye
 
 ## Related skills
 
-- `$router`: picks the engine and genre skills that build what the docs describe.
-- `$prototype-fast`: finding out whether a mechanic is fun; write its feature note once it is kept.
-- `$game-jam`: scoping under a deadline. Jam docs are the GDD page and nothing else.
-- `$level-design`: layouts, pacing and encounters for individual levels.
+- `prototype-fast`: finding out whether a mechanic is fun; write its feature note once it is kept.
+- `game-jam`: scoping under a deadline. Jam docs are the GDD page and nothing else.
+- `level-design`: layouts, pacing and encounters for individual levels.
+- `godot-gdd`: an evidence report of what a Godot project built against its GDD, and an
+  explainer video of the design.

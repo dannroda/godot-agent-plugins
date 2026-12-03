@@ -169,6 +169,7 @@ void main() {
 ## Related skills
 
 - `godot-shaders`: Godot shading language, built-ins, render modes and a compile check.
+- `godot-shader-techniques`: these techniques written for Godot, with its spaces and `light()`.
 - `procedural-gen`: the noise that drives dissolve and procedural textures.
 - `performance-optimization`: measuring what an effect costs per frame.
 

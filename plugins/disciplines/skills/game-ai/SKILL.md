@@ -115,6 +115,7 @@ Start with the FSM; promote a state to a BT when its transitions stop fitting on
 ## Related skills
 
 - `ai-behavior-trees-utility-ai`: BT and utility runtimes once the model is chosen.
+- `godot-patterns`: a Godot state machine with state nodes or objects, once FSM is the choice.
 - `physics-tuning`: agent radius, movement and collision response.
 - `procedural-gen`: the level graph the AI navigates.
 

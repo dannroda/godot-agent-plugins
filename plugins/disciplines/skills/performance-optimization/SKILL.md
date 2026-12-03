@@ -190,6 +190,7 @@ void Update() {
 ## Related skills
 
 - `physics-tuning`: fixed-step cost, sleeping bodies, broadphase layers.
+- `godot-performance`: measure a Godot scene before and after each fix, to prove it helped.
 - `shader-programming`: per-pixel cost of an effect; `godot-shaders` for Godot shader compiles.
 - `godot-export`: building the release build you
   should profile.
