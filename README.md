@@ -9,7 +9,7 @@ Skills for coding agents working on Godot 4 games. They come from the [Godot Age
 | `gdextension` | `gdextension-cpp`, `gdextension-build`, `gdextension-debug`, `gdextension-wrap-library` | C++ GDExtensions with godot-cpp 10: bindings, builds and exports for each platform, crashes and leaks, and wrapping C or C++ libraries. Tested headless, never in the open editor. |
 | `blender` | `blender-scripting`, `blender-to-godot` | Build and check assets with headless Blender 5 Python, then bring them to Godot with the right axes, collisions, materials and animations. |
 | `godot-video` | `godot-capture`, `godot-trailer`, `game-music`, `trailer-music`, `godot-gdd`, `godot-gamedev` | Videos from real footage of your game: repeatable capture, trailers with structured prompt and cue analysis, simple generated music, design document checks and explainers, and development films. Needs only Godot, ffmpeg and Python. |
-| `godot-testing` | `godot-visual-test`, `godot-performance` | Check the game by running it: screenshot tests against approved images, and before and after performance comparisons. |
+| `godot-testing` | `godot-visual-test`, `godot-performance`, `godot-import-check` | Check the game: screenshot tests against approved images, before and after performance comparisons, and import settings that cost memory, size or quality. |
 
 Four more plugins cover the basics. They started as a copy of [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache 2.0, commit `93d39af`) and are maintained here now; each keeps its `LICENSE` and `NOTICE`.
 
