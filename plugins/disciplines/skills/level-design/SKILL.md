@@ -32,8 +32,7 @@ movement tuning (`platformer`, the engine movement skill), enemy behaviour in th
    player script, then run the jump measurement (Pattern 1) to get the real apex, reach and
    airtime. Size every gap, ledge and corridor in those units.
 2. **Block out the whole level** with untextured primitives at true scale: Godot `CSGBox3D` and
-   friends with `use_collision` on, Unity ProBuilder (`com.unity.probuilder`), Unreal Modeling
-   Mode, or a plain grey tileset in 2D. CSG is for prototyping only; bake it with
+   friends with `use_collision` on, or a plain grey tileset in 2D. CSG is for prototyping only; bake it with
    `bake_static_mesh()` and `bake_collision_shape()` before shipping.
 3. **Write the room graph** (rooms, exits, what each exit needs, what each room grants) and the
    beat list next to the level. Both are small data files the checks below read.

@@ -1,10 +1,10 @@
 ---
 name: input-systems
 description: >
-  Engine-neutral input architecture with Godot InputMap code: named actions, stick deadzones,
+  Input architecture with Godot InputMap code: named actions, stick deadzones,
   buffered presses and rebinding with conflict checks. Use for controller support or a rebind
   menu, or a drifting stick, WASD on AZERTY, or a dropped press. Not for coyote time
-  (`platformer`) or Unity and Unreal input assets.
+  (`platformer`).
 ---
 
 # Input systems
@@ -29,9 +29,9 @@ navigation rules are `game-ui-ux`.
 
 ## Core workflow
 
-1. **Inventory before editing.** List the existing actions (Godot: the `[input]` section of
-   `project.godot`; Unity: the `.inputactions` file; Unreal: `IA_`/`IMC_` assets) and grep
-   gameplay code for raw key reads (`is_key_pressed`, `KEY_`, `Input.GetKey`). Raw reads are
+1. **Inventory before editing.** List the existing actions (the `[input]` section of
+   `project.godot`) and grep
+   gameplay code for raw key reads (`is_key_pressed`, `KEY_`). Raw reads are
    the first thing to replace.
 2. **Name actions by intent**, not by key, and give each one a keyboard and a gamepad binding.
    Touch routes through the same actions.
@@ -57,9 +57,6 @@ var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 # WRONG: Input.is_key_pressed(KEY_SPACE): unrebindable, keyboard-only, and a held
 # check, so jump re-fires every frame.
 ```
-
-Engine equivalents: Unity Input System `InputAction` and action maps; Unreal Enhanced Input
-Actions plus Mapping Contexts.
 
 ### 2. Analog deadzone and sensitivity
 
@@ -160,9 +157,7 @@ func _to_binding(e: InputEvent) -> InputEvent:
 Keyboard bindings use `physical_keycode` with `keycode` left at 0, which makes Godot match by key
 position, so WASD stays in place on AZERTY or Dvorak. Show the player's own label with
 `DisplayServer.keyboard_get_label_from_physical`. Reset to defaults with
-`InputMap.load_from_project_settings()`. Unity: `PerformInteractiveRebinding()` and
-`SaveBindingOverridesAsJson()`/`LoadBindingOverridesFromJson()`. Unreal: Enhanced Input User
-Settings with player-mappable keys.
+`InputMap.load_from_project_settings()`.
 
 ### 5. Binding audit (headless, exits 1 on problems)
 
@@ -201,8 +196,7 @@ share a key; list such pairs instead of deleting the check.
 
 ## Check it
 
-1. Run the binding audit and fix every line it prints. In Unity or Unreal, do the same review on
-   the `.inputactions` JSON or by listing mapping-context keys.
+1. Run the binding audit and fix every line it prints.
 2. Unit-test the pure parts headless with fixed inputs: deadzone outputs at 0, at the deadzone
    edge and on a diagonal; a buffered press fires once and expires after the window. Follow
    `godot-gdscript-headless-testing` for the runner and exit codes.

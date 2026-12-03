@@ -117,9 +117,7 @@ The same idea on landing edges (a few px of "ledge grab"/snap) makes platforms f
 
 - Mark the platform's collision as one-directional (solid only when the player is above and
   moving down). Engines expose this directly — do not hand-roll it (Godot
-  `CollisionShape2D.one_way_collision`, Unity `PlatformEffector2D` **Use One Way**, Phaser Arcade
-  `body.checkCollision.down`, `.left` and `.right` set to false on the platform, or its sides still
-  block).
+  `CollisionShape2D.one_way_collision`).
 - **Drop-through:** when the player holds Down + Jump on a one-way platform, disable that
   collision for ~0.1–0.2 s (or until the player's top passes below the platform), then re-enable.
   In Godot, clear the platform's layer from the player's `collision_mask` for that window rather
@@ -135,10 +133,7 @@ The same idea on landing edges (a few px of "ledge grab"/snap) makes platforms f
   follows floor bodies on `platform_floor_layers` during `move_and_slide()` and, by default,
   adds the platform's velocity when you leave it (`platform_on_leave =
   PLATFORM_ON_LEAVE_ADD_VELOCITY`; `ADD_UPWARD_VELOCITY` drops the downward part, `DO_NOTHING`
-  turns it off). Move the platform as an `AnimatableBody2D` so it reports a velocity. Phaser
-  Arcade carries a rider horizontally when the platform is an immovable *dynamic* body that is
-  moving (`body.friction`, default `(1, 0)`); a static body does not. Unity's
-  `CharacterController` does not carry riders; add the delta yourself.
+  turns it off). Move the platform as an `AnimatableBody2D` so it reports a velocity.
 
 ## 7. Camera follow (pointer)
 

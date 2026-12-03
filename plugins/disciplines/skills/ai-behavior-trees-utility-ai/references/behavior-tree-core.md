@@ -11,12 +11,9 @@ Contents:
 8. Running the tree (`BehaviorTree`, fluent assembly)
 
 A complete, allocation-conscious C# behavior-tree
-runtime. The tree logic is plain C# with no engine types; the example leaves use a `Vector2` with
-Unity's member names (`magnitude`, `normalized`, `sqrMagnitude`), so they compile as-is in
-Unity 6. In Godot 4 C# the same leaves need `Length()`, `Normalized()` and `LengthSquared()`;
-outside an engine, `System.Numerics.Vector2` has `Length()`, `LengthSquared()` and
-`Vector2.Normalize(v)`. Bind the leaves to your engine's transform/navigation in the concrete
-actions.
+runtime. The tree logic is plain C# with no engine types; the example leaves use Godot 4 C#'s
+`Vector2` (`Length()`, `Normalized()`, `LengthSquared()`). Bind the leaves to the game's
+transform and navigation in the concrete actions.
 
 Contract in one line: every node's `Tick` returns `Success`, `Failure`, or `Running`, and a
 parent decides what that means. Build the tree once at spawn; keep per-tick work allocation-free.
@@ -150,7 +147,7 @@ public sealed class CanSeeTarget : Leaf
         if (!bb.TryGet<Vector2>("targetPos", out var target)) return Status.Failure;
         var self = bb.Get<Vector2>("position");
         // Real games also raycast for line of sight; keep the check cheap and cache the result.
-        return (target - self).sqrMagnitude <= _sightRange * _sightRange
+        return (target - self).LengthSquared() <= _sightRange * _sightRange
             ? Status.Success : Status.Failure;
     }
 }
@@ -178,9 +175,9 @@ public sealed class MoveToTarget : Leaf
         if (!bb.TryGet<Vector2>("targetPos", out var target)) return Status.Failure;
         var pos = bb.Get<Vector2>("position");
         var offset = target - pos;
-        if (offset.magnitude <= _arriveRadius) return Status.Success;   // arrived
+        if (offset.Length() <= _arriveRadius) return Status.Success;   // arrived
 
-        pos += offset.normalized * _speed * dt;
+        pos += offset.Normalized() * _speed * dt;
         bb.Set("position", pos);          // in an engine, drive the NavMeshAgent / CharacterBody here
         return Status.Running;            // keep going next tick
     }

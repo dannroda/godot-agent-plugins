@@ -1,7 +1,7 @@
 ---
 name: procedural-gen
 description: >
-  Engine-neutral procedural generation in Python with Godot and Unity mappings: seeded RNG,
+  Engine-neutral procedural generation in Python with Godot mappings: seeded RNG,
   dungeon layouts, wave function collapse, noise terrain and loot tables. Use for a dungeon
   generator, WFC or Perlin terrain, or seeds that give different maps. Not for roguelike run
   structure (`roguelike`), deckbuilders (`card-game`) or painting tiles (`godot-tilemap`).
@@ -51,10 +51,9 @@ room_count = rng.randint(5, 12)
 sub = random.Random(rng.getrandbits(64))   # derive a child stream per system or per chunk
 ```
 
-Engine equivalents: Godot 4.7 `var rng := RandomNumberGenerator.new(); rng.seed = s` (save
-`rng.state` to resume mid-sequence); Unity `new Unity.Mathematics.Random(seed)` (a non-zero
-`uint`) or `new System.Random(seed)`. Avoid `UnityEngine.Random.InitState` for generation: it
-seeds the one global generator every other script also draws from. Derive child seeds per
+In Godot 4.7: `var rng := RandomNumberGenerator.new(); rng.seed = s` (save
+`rng.state` to resume mid-sequence). Don't call the global `seed()` for generation: it seeds the
+one generator every other script's `randi()` also draws from. Derive child seeds per
 system (layout, loot, decoration) so adding a decoration roll does not reshuffle the layout.
 
 ### 2. A PRNG whose sequence you own

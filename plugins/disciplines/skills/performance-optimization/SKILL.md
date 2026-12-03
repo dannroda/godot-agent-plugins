@@ -1,8 +1,8 @@
 ---
 name: performance-optimization
 description: >
-  Finds and fixes game frame-rate problems by measurement in Godot, Unity, Unreal or Roblox: CPU-
-  vs GPU-bound, then the biggest fix (draw calls, pooling, GC spikes). Use for low FPS, stutter, a
+  Finds and fixes game frame-rate problems by measurement in Godot: CPU- vs
+  GPU-bound, then the biggest fix (draw calls, pooling, per-frame allocations). Use for low FPS, stutter, a
   first-use hitch, or requests to optimize or profile. Not for build size,
   physics jitter (`physics-tuning`) or network lag (`godot-multiplayer`).
 ---
@@ -11,13 +11,13 @@ description: >
 
 The loop: **set a budget, measure, find the one bottleneck, fix it, measure again, report the
 numbers.** Guesses usually target the wrong system, so nothing changes until a profiler or a
-frame-time capture says where the time goes. This skill is the cross-engine method and the
-fixes that recur; each engine's profiler is listed below and in the reference.
+frame-time capture says where the time goes. This skill is the method and the fixes that recur;
+Godot's profilers are listed below and in the reference.
 
 ## When to use
 
 - The frame rate is low or uneven, or a target (60 FPS desktop, 30 or 60 on mobile) is missed.
-- Hitches: first-time effects, loading mid-game, periodic GC pauses, big fights.
+- Hitches: first-time effects, loading mid-game, allocation spikes, big fights.
 - Choosing what to optimize, setting budgets, or adding a performance check to CI.
 
 **Not this skill:** physics stability (`physics-tuning`), install or download size, network latency (`godot-multiplayer`), shader maths
@@ -29,12 +29,11 @@ fixes that recur; each engine's profiler is listed below and in the reference.
    33.3 ms, 120 is 8.33 ms. Find a repeatable worst-case scene and save it (a test level, a
    recorded input, a fixed seed).
 2. **Uncap before measuring.** VSync and frame caps hide headroom: a 4 ms frame and a 15 ms
-   frame both show 60 FPS. Godot `--disable-vsync` (and `--max-fps 0`); Unity
-   `QualitySettings.vSyncCount = 0` with `Application.targetFrameRate = -1` on desktop; Unreal
-   `r.VSync 0` and `t.MaxFPS 0`. Then read frame time in ms, not FPS.
+   frame both show 60 FPS. Run with `--disable-vsync` (and `--max-fps 0`), then read
+   frame time in ms, not FPS.
 3. **Profile a release-like build on target hardware.** Editor and debug builds add overhead
-   and skip compiler optimization; use a Godot release export, a Unity Development build with
-   the profiler attached, or an Unreal Development or Test build.
+   and skip compiler optimization; use a release export, or a debug export when you need the
+   profiler attached, and say which.
 4. **Split CPU from GPU.** Compare main-thread, render-thread and GPU time. The side closest to
    the frame time is the bottleneck; fixing the other side changes nothing.
 5. **Fix the single biggest cost**, preferring doing less work (cache, partition space, run less
@@ -42,7 +41,7 @@ fixes that recur; each engine's profiler is listed below and in the reference.
 6. **Re-measure the same scene on the same machine**, three runs each, and keep or revert on
    the numbers.
 7. **Set budgets** per subsystem and per asset so the fix stays fixed, and add the frame-time
-   check to CI where the engine allows it.
+   check to CI (pattern 3).
 8. **Report** the scene, hardware, build type, before and after (average and p95 or p99 frame
    time), the bottleneck and the fix. Say what was measured headless or in the editor and what
    still needs the user's device.
@@ -57,24 +56,17 @@ Example sub-budgets: gameplay/scripts ~5 ms · physics ~3 ms · render submit ~4
 Mobile: keep 20-30% headroom so the game survives thermal throttling.
 ```
 
-### 2. Where each engine reports the split
+### 2. Where Godot reports the split
 
 ```text
 Godot 4.7     : Debugger > Profiler (script and physics), Visual Profiler (CPU vs GPU render time
                 per pass), Monitors (FPS, draw calls, memory, pipeline compilations).
                 Performance.get_monitor(TIME_PROCESS) is the worst frame of the last second in
                 SECONDS, refreshed once a second; time frames yourself for per-frame spikes.
-Unity 6.3 LTS : Profiler window + Frame Debugger. ProfilerRecorder on "CPU Main Thread Frame Time"
-                and "GPU Frame Time" (release players need Frame Timing Stats in Player Settings).
-Unreal 5.8    : stat unit (Frame / Game / Draw / RHIT / GPU), stat scenerendering (draw calls),
-                Unreal Insights; `csvprofile frames=600` writes a CSV capture you can read.
-Roblox        : MicroProfiler (Ctrl+F6 in Studio and the desktop client; mobile via its web UI).
-# Game and Draw are CPU threads; GPU is the graphics card. Whichever is nearest Frame wins.
+# Whichever of CPU and GPU time is nearest the frame time is the bottleneck.
 ```
 
-**Roblox:** profile on a mid-range phone, because a capped desktop hides the problem. With
-Studio Assistant, Roblox's built-in `rbx-perf-profiling` (reads MicroProfiler captures) and
-`rbx-scene-analysis` (rendering cost, memory, leaked instances) give real data.
+On phones, profile on a mid-range device: a capped desktop hides the problem.
 
 ### 3. Headless CPU frame-time check (Godot)
 
@@ -134,24 +126,26 @@ func release(n: Node2D) -> void:
 
 ```text
 - Atlas textures and share materials so sprites and meshes batch.
-- Identical meshes: GPU instancing (Unity; under URP/HDRP the SRP Batcher or GPU Resident Drawer
-  takes over), MultiMesh/MultiMeshInstance (Godot), Instanced Static Mesh (Unreal).
+- Identical meshes: MultiMesh / MultiMeshInstance2D/3D.
 - Static geometry: static batching or baking. Bake lighting that does not move.
 - Overdraw: fewer large overlapping transparent and particle layers.
 - Fill-rate bound: lower render resolution or scale (2x pixel ratio is 4x the pixels).
 Measure draw calls and GPU ms before and after; both should drop.
 ```
 
-### 6. Kill per-frame allocations (GC spikes are periodic hitches)
+### 6. Kill per-frame allocations
 
-```csharp
-// Unity 6.3 LTS. Steady state should be 0 B "GC Allocated In Frame".
-void Update() {
-    _hits = Physics.RaycastNonAlloc(ray, _hitBuffer);   // reuse a preallocated array
-    for (int i = 0; i < _hits; i++) { /* ... */ }
-}   // hit order is undefined and a full buffer may miss the nearest hit: size it, sort if needed
-// No LINQ, string building or FindObjectsByType in Update. Cache references once.
-// GDScript: reuse Arrays/Dictionaries instead of building new ones each _process.
+```gdscript
+# Reuse containers in hot loops instead of building new ones every frame.
+var _targets: Array[Node2D] = []
+
+func _physics_process(_delta: float) -> void:
+    _targets.clear()                                  # not `var targets := []` each frame
+    for body in _area.get_overlapping_bodies():       # _area cached in _ready()
+        if body is Enemy:
+            _targets.append(body)
+# No string building, get_nodes_in_group() or find_children() in _process. Cache references once.
+# In C#, also avoid LINQ and boxing in per-frame code: they feed the garbage collector.
 ```
 
 ## Gotchas
@@ -163,28 +157,22 @@ void Update() {
 - **Shader and pipeline compile hitches** the first time an effect, enemy or material appears,
   often gone on the second run because the driver cached it. Godot 4.4+: watch the pipeline
   compilation monitors, load features early and keep hidden instances of spawned effects in the
-  scene. Unity 6: trace and warm PSOs with `GraphicsStateCollection` (experimental) or warm
-  shader variants on older APIs. Unreal: PSO precaching and a bundled PSO cache.
+  scene.
 - **Thermal throttling on phones**: 60 FPS for two minutes, then a drop. Ask the user to run a
   15-minute session on the device and report frame time at the start and end; cap the frame rate
   and keep headroom.
-- **Unity Android and iOS run at 30 FPS by default** (`targetFrameRate = -1`). Set
-  `Application.targetFrameRate` deliberately before calling it a performance problem.
 - **Fixing the wrong side.** CPU micro-optimizations do nothing for a GPU-bound frame, and the
   reverse.
-- **Instantiate and free in hot loops** cause fragmentation and GC spikes. Pool them.
-- **Unity "Enable GPU Instancing" with no effect** under URP/HDRP: the SRP Batcher takes
-  precedence for compatible shaders. Check the Frame Debugger; for many identical meshes use the
-  GPU Resident Drawer (Forward+, compute-capable APIs, not OpenGL ES).
-- **Deep Profile or editor numbers reported as results.** Both distort timings; quote a build.
+- **Instantiate and free in hot loops** cost more than reusing nodes. Pool them.
+- **Editor numbers reported as results.** The editor distorts timings; quote an exported build.
 - **No budgets.** Without per-subsystem ms and asset ceilings, performance regresses quietly.
 - **Optimizing a prototype** before it is fun or measured adds complexity that may be thrown away.
 
 ## References
 
-- `references/profiling-and-budgets.md`: read when you need a per-engine profiler walkthrough,
+- `references/profiling-and-budgets.md`: read when you need a profiler walkthrough,
   the CPU-vs-GPU triage steps, a generic pool with prewarm and overflow policy, batching and
-  instancing rules per engine, allocation rules for C# and GDScript, do-less techniques (LOD,
+  instancing rules, allocation rules for GDScript and C#, do-less techniques (LOD,
   culling, time-slicing) or starting asset budgets.
 
 ## Related skills
@@ -206,17 +194,4 @@ Last verified: 2026-11-30.
   precompilation and its monitors arrived in 4.4, the shader baker in 4.5
   (https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html).
   The frame-time script was run on 4.7.2 headless.
-- Unity 6.3: `targetFrameRate` defaults and the 30 FPS mobile default
-  (https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/application/targetframerate);
-  `GraphicsStateCollection` is experimental
-  (https://docs.unity.com/en-us/engine/6000.3/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-prevent-stutter/shader-pso-trace-warming/shader-pso-introduction).
-- Unreal: PSO precaching (https://dev.epicgames.com/documentation/unreal-engine/pso-precaching-for-unreal-engine);
-  `csvprofile` (https://dev.epicgames.com/documentation/unreal-engine/csv-profiler?application_version=4.27;
-  the page has no 5.x version, and `CsvProfile` is still listed in
-  https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-console-commands-reference?application_version=5.8).
-- Roblox: MicroProfiler shortcuts and mobile web UI
-  (https://create.roblox.com/docs/performance-optimization/microprofiler.md); built-in
-  Assistant skills `rbx-perf-profiling` and `rbx-scene-analysis`
-  (https://create.roblox.com/docs/assistant/skills.md).
-- RenderDoc 1.47 (2026-10-31), Tracy 0.15.0 (2026-11-05), Unity Project Auditor package 3.2.0
-  (2026-11-03): GitHub releases and the Unity package registry.
+- RenderDoc 1.47 (2026-10-31) and Tracy 0.15.0 (2026-11-05): GitHub releases.

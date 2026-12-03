@@ -44,9 +44,8 @@ logic (`dialogue-systems`), rebinding screens' input logic (`input-systems`), UI
    value once on connect, because signals do not replay.
 8. **Verify with a runnable check, then on screens.**
    - Headless focus check: a script that opens each screen in turn and fails if
-     `get_viewport().gui_get_focus_owner()` (Godot) or
-     `EventSystem.current.currentSelectedGameObject` (Unity) is null.
-   - Size sweep: launch at 1280x720, 2560x1080 and 1080x2340 (Godot: `--resolution WxH`; needs a
+     `get_viewport().gui_get_focus_owner()` is null.
+   - Size sweep: launch at 1280x720, 2560x1080 and 1080x2340 (`--resolution WxH`; needs a
      display or `xvfb-run`, because the headless renderer draws nothing) and save a viewport
      screenshot at each. Inspect them for clipped or overlapping elements.
    - Ask the user to unplug the mouse, play through every menu with a gamepad and report any
@@ -64,18 +63,12 @@ func _ready() -> void:
         $Hearts.add_child(make_heart())
 ```
 
-Unity UGUI: anchor the `RectTransform` to the corner and use a `HorizontalLayoutGroup`; set the
-pivot to the same corner, or the element grows in every direction when its size changes.
-
 ### 2. Scaling settings
 
 ```text
 Godot 4.7  project.godot [display]:
   window/stretch/mode="canvas_items"   window/stretch/aspect="expand"
   window/size/viewport_width=1920      window/size/viewport_height=1080
-Unity 6.3  CanvasScaler: Scale With Screen Size, Reference Resolution 1920x1080,
-  Match Width Or Height = 0.5 (1.0 if the layout must never clip vertically)
-Unity 6.3  UI Toolkit: the same three settings live on the PanelSettings asset
 ```
 
 ### 3. Safe-area inset
@@ -96,9 +89,6 @@ func _apply_safe_area() -> void:
     $Margin.add_theme_constant_override("margin_bottom", int((win.end.y - inner.end.y) * to_ui.y))
 ```
 
-Unity: read `Screen.safeArea` and set a panel's `anchorMin`/`anchorMax` to its corners divided
-by `Screen.width`/`Screen.height`; recompute when the rect changes, not every frame.
-
 ### 4. Focus on open
 
 ```gdscript
@@ -108,9 +98,6 @@ func _on_screen_shown() -> void:
     $PlayButton.focus_neighbor_bottom = $SettingsButton.get_path()
     $SettingsButton.focus_neighbor_top = $PlayButton.get_path()
 ```
-
-Unity UGUI: `EventSystem.current.SetSelectedGameObject(playButton)` in `OnEnable`, with
-`Navigation` set to Automatic or Explicit. UI Toolkit: call `Focus()` on the first element.
 
 ### 5. Event-driven HUD
 
@@ -135,23 +122,18 @@ func _on_health_changed(current: int, max_health: int) -> void:
   4.5+: `focus_behavior_recursive` and `mouse_behavior_recursive`).
 - **`set_process_input(false)` does not disable a Godot menu**: buttons receive GUI input, not
   `_input`. Use the recursive focus and mouse behaviours above.
-- **Unity UGUI ignores the gamepad, or throws on start,** after switching Active Input Handling to
-  the Input System: the scene still has a `StandaloneInputModule`. Replace it with
-  `InputSystemUIInputModule`. UI Toolkit reads the project-wide UI actions and needs no module.
-- **Pixel-art UI at a fractional scale** shimmers and blurs. Godot: set
-  `window/stretch/scale_mode="integer"`; Unity: pick a reference resolution that divides the
-  target displays evenly and use a pixel-perfect canvas.
+- **Pixel-art UI at a fractional scale** shimmers and blurs. Set
+  `window/stretch/scale_mode="integer"`.
 - **Text too small on a TV.** Default text should be at least 26 px at 1080p on console and TV
   and 18 px at 1080p on PC, scalable to 200 % without losing content.
 - **Colour as the only signal** (red equals danger) fails for colour-blind players. Add an icon,
   shape or label. Text that carries gameplay information needs at least 4.5:1 contrast.
 - **Hard-coded English sized to fit** overflows in German (often about 30 % longer). Use string
-  tables (`tr()`, Unity Localization) and containers that size to content.
+  tables (`tr()`) and containers that size to content.
 - **Menu flow as booleans** (`is_paused`, `in_settings`, `confirm_open`) breaks on the third
   overlay. Use the screen stack.
-- **Pause freezes the pause menu.** Godot: `get_tree().paused = true` and the overlay's
-  `process_mode = PROCESS_MODE_ALWAYS`; Unity: menu animation must use unscaled time when
-  pausing by `Time.timeScale = 0`.
+- **Pause freezes the pause menu.** `get_tree().paused = true` and set the overlay's
+  `process_mode = PROCESS_MODE_ALWAYS`.
 - **Mouse movement clears gamepad focus.** Let the mouse move the selection, but never leave
   the screen with nothing selected after the mouse stops.
 
@@ -180,7 +162,3 @@ Last verified: 2026-11-30.
 - Godot 4.7: `Control.focus_behavior_recursive`/`mouse_behavior_recursive` (added in 4.5),
   `DisplayServer.get_display_safe_area()`; stretch settings per
   https://docs.godotengine.org/en/4.7/tutorials/rendering/multiple_resolutions.html.
-- Unity 6.3 LTS with the Input System package (1.20.1 is the latest release, October 2026):
-  `InputSystemUIInputModule` replaces `StandaloneInputModule`
-  (https://docs.unity3d.com/Packages/com.unity.inputsystem@1.19/manual/UISupport.html;
-  https://packages.unity.com/com.unity.inputsystem).

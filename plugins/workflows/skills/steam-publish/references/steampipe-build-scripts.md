@@ -164,8 +164,6 @@ updates:
 - Localize asset changes within pack files; avoid reshuffling asset order; keep pack files to
   ~1-2 GB and grouped by level/feature; add **new** pack files for new content instead of
   rewriting big existing ones.
-- **Unreal Engine** pak alignment: build with `-patchpaddingalign=1048576 -blocksize=1048576`
-  so re-alignments shift by SteamPipe's block size and patches stay small.
 
 ## 6. Steam Deck and Steam Machine compatibility review
 

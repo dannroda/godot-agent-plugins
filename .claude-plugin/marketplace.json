@@ -97,7 +97,7 @@
       "name": "godot",
       "source": "./plugins/godot",
       "description": "Godot 4.7 engine skills (GDScript, C#, scenes, signals, 2D and 3D, physics, UI, shaders, multiplayer, export, headless tests).",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "category": "development",
       "license": "Apache-2.0",
       "keywords": [
@@ -111,8 +111,8 @@
     {
       "name": "disciplines",
       "source": "./plugins/disciplines",
-      "description": "Cross-engine concepts: game art, AI and behavior trees, procedural generation, dialogue, saves, audio, shaders, physics tuning, level design, input, game feel, cameras, HUD and menus, performance.",
-      "version": "0.1.1",
+      "description": "Game development practice for Godot: game art, AI and behavior trees, procedural generation, dialogue, saves, audio, shaders, physics tuning, level design, input, game feel, cameras, HUD and menus, performance.",
+      "version": "0.2.0",
       "category": "development",
       "license": "Apache-2.0",
       "keywords": [
@@ -127,7 +127,7 @@
       "name": "genres",
       "source": "./plugins/genres",
       "description": "Compositional genre templates: platformer, roguelike, RPG, FPS, tower defense, card, visual novel, survival, puzzle.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "development",
       "license": "Apache-2.0",
       "keywords": [
@@ -142,7 +142,7 @@
       "name": "workflows",
       "source": "./plugins/workflows",
       "description": "Process and shipping skills: game jam, fast prototyping, Steam, itch.io, game design docs.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "development",
       "license": "Apache-2.0",
       "keywords": [

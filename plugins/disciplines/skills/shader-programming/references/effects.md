@@ -1,8 +1,7 @@
 # Shader effects and GLSL↔HLSL mapping
 
 Contents: GLSL-to-HLSL quick reference (with matrix order and clip-space notes);
-2D sprite outline; vignette; colour grading; per-engine notes (Godot, Unity URP,
-Unreal, three.js, PixiJS, WGSL in browsers); performance checklist.
+2D sprite outline; vignette; colour grading; Godot notes; performance checklist.
 
 ## GLSL ↔ HLSL quick reference
 
@@ -20,14 +19,13 @@ Unreal, three.js, PixiJS, WGSL in browsers); performance checklist.
 | `dFdx/dFdy` | `ddx/ddy` | screen-space derivatives |
 
 Matrix order is about how the engine builds and uploads its matrices, not the
-language: Unity's SRP shader library writes
-`mul(GetObjectToWorldMatrix(), float4(positionOS, 1.0))`, the same order as
-GLSL's `M * v`. When porting, keep the multiply order the source engine used and
+language: HLSL code often writes `mul(M, v)`, the same order as GLSL's `M * v`.
+When porting, keep the multiply order the source engine used and
 check its constant-buffer packing (`row_major` / `column_major`) rather than
 swapping the operands by reflex.
 
-Also watch: clip-space depth range (OpenGL `-1..1`; Direct3D, Vulkan, Metal and
-WebGPU `0..1`) and Y orientation (Vulkan's clip-space Y points down; texture and
+Also watch: clip-space depth range (OpenGL `-1..1`; Direct3D, Vulkan and Metal
+`0..1`) and Y orientation (Vulkan's clip-space Y points down; texture and
 framebuffer origins differ between APIs) — engines usually normalize this for
 you, but it surfaces when porting raw shaders.
 
@@ -57,8 +55,7 @@ small distance-field pass. Two traps: the outline can only be drawn inside the
 sprite's quad, so the texture needs a transparent margin at least as wide as the
 outline (or the engine must pad the quad); and on an atlas, neighbour samples at
 the frame edge read the next sprite, so clamp the UV to the frame. In Godot,
-`TEXTURE_PIXEL_SIZE` gives `texel_size` directly; in a PixiJS filter, clamp with
-the provided `uInputClamp`. In 3D, outlines are usually done differently: render
+`TEXTURE_PIXEL_SIZE` gives `texel_size` directly. In 3D, outlines are usually done differently: render
 back-faces scaled outward along normals, or detect edges from depth/normal
 discontinuities in a post-process.
 
@@ -104,7 +101,7 @@ The luminance weights `(0.2126, 0.7152, 0.0722)` are the Rec.709 coefficients �
 green dominates perceived brightness. For LUT-based grading, sample a color
 lookup texture indexed by the pixel's RGB instead.
 
-## Per-engine notes
+## Godot notes
 
 - **Godot (4.x) — `gdshader`.** Godot's shading language is GLSL-like with a
   `shader_type` (`canvas_item` for 2D, `spatial` for 3D). It provides built-ins:
@@ -113,35 +110,8 @@ lookup texture indexed by the pixel's RGB instead.
   declare `uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;`
   and sample it with `SCREEN_UV`. Write `fragment()` / `vertex()` functions. Map
   the GLSL examples here onto those built-ins. See `godot-shaders`.
-- **Unity 6.3 — ShaderLab + HLSL.** Shaders live in `.shader` files (ShaderLab
-  blocks) or Shader Graph. Code is HLSL: `float4`, `lerp`, `SV_Target`. In URP,
-  include `Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl`,
-  declare `TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);`, sample with
-  `SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv)` and put every material
-  property in one `CBUFFER_START(UnityPerMaterial)` block so the SRP Batcher can
-  batch it. `tex2D`/`sampler2D` belong to Built-in Render Pipeline shaders.
-- **Unreal 5.8 — Material Editor (node graph) + HLSL.** Most authoring is visual
-  nodes; Custom nodes embed HLSL. Concepts (UVs, fresnel via a Fresnel node,
-  panner for UV scroll) map directly to the patterns here.
-- **three.js r187.** `WebGLRenderer` runs GLSL through `ShaderMaterial`
-  (three.js prepends its uniforms and attributes such as `projectionMatrix`,
-  `position`, `uv`; compiled as GLSL ES 3.00 on WebGL 2) or `RawShaderMaterial`
-  (you declare everything). `WebGPURenderer` (`three/webgpu`) only runs node
-  materials: write the effect in TSL (`three/tsl`), which it compiles to WGSL on
-  WebGPU and to GLSL on its WebGL 2 fallback.
-- **PixiJS 8 filters.** `Filter.from({ gl: { vertex, fragment }, resources })`
-  takes a GLSL ES 3.00 fragment shader (`in vec2 vTextureCoord; uniform sampler2D
-  uTexture; out vec4 finalColor;`) plus a vertex shader for the WebGL renderer;
-  Pixi's own is exported as `defaultFilterVert`. The WebGPU renderer needs a WGSL
-  program passed as `gpu`. `vTextureCoord` is **not** 0..1 over
-  the sprite: it covers the filter's input texture, so for sprite-relative
-  effects (vignette, dissolve by UV) compute
-  `vTextureCoord * uInputSize.xy / uOutputFrame.zw` (declare both as
-  `uniform vec4`; the filter system fills them).
-- **WGSL / WebGPU in browsers.** Support is on by default in current Chrome,
-  Edge, Safari, and Firefox on Windows and Apple Silicon Macs, but still patchy on Linux and Android;
-  the per-browser versions are in the SKILL.md Version notes. Keep a WebGL 2 path
-  for a web game.
+- **Web export** runs the Compatibility renderer on WebGL 2 (GLSL ES 3.00), so test effects in
+  that renderer before shipping to the web.
 
 ## Performance checklist
 

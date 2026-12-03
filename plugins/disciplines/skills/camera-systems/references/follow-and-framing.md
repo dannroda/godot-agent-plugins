@@ -7,9 +7,9 @@ Contents:
 4. First-person look
 5. Multi-target and group framing, split-screen
 6. Cinematic blends and transitions
-7. Per-engine rig summary (Godot 4.7, Cinemachine 3)
+7. Rig summary (Godot 4.7)
 
-Snippets target Godot 4.7 and Unity 6.3 LTS with Cinemachine 3.
+Snippets target Godot 4.7.
 
 ## 1. Why `1 - exp(-rate*dt)` (frame-rate-independent smoothing)
 
@@ -22,7 +22,7 @@ t = 1 - exp(-rate * dt)      # rate ≈ 5 (floaty) .. 12 (snappy)
 pos = lerp(pos, target, t)   # identical convergence at any frame rate
 ```
 
-A critically-damped spring (Unity `Vector3.SmoothDamp`, or a hand-rolled spring with `smoothTime`)
+A critically-damped spring (hand-rolled, with a `smooth_time`)
 gives the same frame-rate independence plus velocity continuity (no overshoot). Prefer the
 engine's built-in spring/smoothing before hand-rolling.
 
@@ -59,10 +59,6 @@ Tunables: deadzone `32–64 px`, look-ahead `40–120 px` eased over `0.2–0.4 
   camera position and shortens to the first hit so the camera never clips through walls.
 - **Pitch clamp:** ~`[-80°, +45°]` so the camera can't flip or bury into the floor.
 - **Sensitivity & invert:** expose look sensitivity and invert-Y (see `input-systems`).
-- **Cinemachine 3 (Unity 6.3 LTS):** a `CinemachineCamera` (namespace `Unity.Cinemachine`) with an
-  **Orbital Follow** component and a **Cinemachine Deoccluder** (collision); the
-  `CinemachineBrain` on the `Camera` blends between cameras. This replaces the v2
-  `CinemachineVirtualCamera` / `CinemachineCollider` names.
 
 ## 4. First-person look
 
@@ -76,31 +72,23 @@ Tunables: deadzone `32–64 px`, look-ahead `40–120 px` eased over `0.2–0.4 
 
 - Compute the bounding box of all targets; place the camera at the box center.
 - **2D:** set zoom so the box (plus padding) fits the viewport; clamp zoom min/max.
-- **3D:** dolly the camera back / adjust FOV to fit the box. In Cinemachine 3, point the camera's
-  Tracking Target at a `CinemachineTargetGroup` and add `CinemachineGroupFraming`.
+- **3D:** dolly the camera back / adjust FOV to fit the box.
 - **Split-screen:** one camera per player rendering to a viewport rectangle; budget the extra
   render cost (`performance-optimization`).
 
 ## 6. Cinematic blends & transitions
 
-- Blend between gameplay and cutscene cameras over a short time (ease-in-out). Cinemachine blends
-  automatically when you change the active camera's priority; in Godot, tween a rig between marker
+- Blend between gameplay and cutscene cameras over a short time (ease-in-out): tween a rig between marker
   transforms or swap `current` cameras with a fade.
 - Reset smoothing state on hard cuts/teleports so the camera doesn't slingshot across the map.
 
-## 7. Per-engine rig summary
+## 7. Rig summary (Godot 4.7)
 
-Unity column: Cinemachine 3.x, namespace `Unity.Cinemachine`. The v2 components (`CinemachineVirtualCamera`, `CinemachineCollider`,
-`CinemachineFramingTransposer`) are marked deprecated in 3.x and point to `CinemachineCamera`,
-`CinemachineDeoccluder` and `CinemachinePositionComposer`; do not use them in new code.
-`CinemachineDeoccluder` keeps the target in line of sight; `CinemachineDecollider` only pulls the
-camera out of geometry it intersects.
-
-| Need | Godot 4.7 | Unity 6.3 LTS |
-|------|-----------|---------|
-| 2D follow + smoothing + limits | `Camera2D` (`position_smoothing_*`, `limit_*`, `drag_*`) | `CinemachineCamera` + `CinemachinePositionComposer` (Damping, Dead Zone, Lookahead) + `CinemachineConfiner2D` |
-| 3D follow/orbit | pivot + `SpringArm3D` + `Camera3D` | `CinemachineCamera` + `CinemachineOrbitalFollow` + `CinemachineDeoccluder` (or `CinemachineDecollider`) |
-| Shake | additive `offset` from `game-feel` | `CinemachineBasicMultiChannelPerlin` (noise); `CinemachineImpulseSource` + `CinemachineImpulseListener` (impacts) |
-| Bounds | `limit_*` / manual clamp | `CinemachineConfiner2D/3D` |
-| Group framing | manual bounding box + zoom | `CinemachineTargetGroup` + `CinemachineGroupFraming` |
-| Addon option | `PhantomCamera` (declarative 2D/3D rigs) | built-in Cinemachine |
+| Need | Use |
+|------|-----|
+| 2D follow + smoothing + limits | `Camera2D` (`position_smoothing_*`, `limit_*`, `drag_*`) |
+| 3D follow/orbit | pivot + `SpringArm3D` + `Camera3D` |
+| Shake | additive `offset` from `game-feel` |
+| Bounds | `limit_*` / manual clamp |
+| Group framing | manual bounding box + zoom |
+| Addon option | `PhantomCamera` (declarative 2D/3D rigs) |

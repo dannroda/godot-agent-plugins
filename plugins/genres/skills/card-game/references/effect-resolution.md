@@ -118,10 +118,8 @@ def shuffle(cards, rng):                 # Fisher–Yates
 | Engine | Seedable generator | Integer in `0..i` inclusive | Built-in shuffle |
 |--------|--------------------|-----------------------------|------------------|
 | Godot 4.7 | `RandomNumberGenerator` (`seed`, `state`) | `rng.randi_range(0, i)` | `Array.shuffle()` uses the **global** seed, not your instance |
-| Unity 6.3 | `System.Random` or `Unity.Mathematics.Random` per run | `rnd.Next(0, i + 1)` / `UnityEngine.Random.Range(0, i + 1)` (max exclusive) | none |
-| Phaser 4 | `new Phaser.Math.RandomDataGenerator([seed])` (`state()`) | `rnd.between(0, i)` | `rnd.shuffle(array)` (uses that generator) |
 
-`UnityEngine.Random` is one global generator; anything else that calls it (particles, AI)
+The global `randi()` is one shared generator; anything else that calls it (particles, AI)
 consumes values and breaks replay. Give the deck its own generator instance.
 
 ## 7. Mana / resource curves

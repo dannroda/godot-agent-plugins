@@ -203,4 +203,4 @@ Last verified: 2026-11-30.
   development and shipped) from live-generated content (made while the game runs, which also
   needs a description of guardrails); AI tools used only for efficiency are not its focus
   (https://partner.steamgames.com/doc/gettingstarted/contentsurvey).
-- Engine import settings in `references/raster-pipeline.md` target Godot 4.7 and Unity 6.3 LTS.
+- Engine import settings in `references/raster-pipeline.md` target Godot 4.7.

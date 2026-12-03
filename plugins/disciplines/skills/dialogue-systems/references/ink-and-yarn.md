@@ -114,15 +114,11 @@ Useful Yarn behaviors:
 - **Ink**: compile `.ink` to JSON, then step the runtime: loop
   `Continue()` while `canContinue`, show `currentChoices`, call
   `ChooseChoiceIndex(i)`, and then `Continue()` again; the chosen branch does not
-  print until you do. Integrations: Unity (official, inkle), web (inkjs), Godot
-  (community C# and GDScript ports). The Unity integration 2.0 no longer writes a
-  `.json` beside each `.ink`: it imports an `InkFile` asset, so build the story with
-  `new Story(inkFile.storyJson)` (1.x projects referenced the generated `TextAsset`).
+  print until you do. In Godot, use a community port (C# or GDScript).
 - **Yarn Spinner** (3.x): a `DialogueRunner` steps `.yarn` nodes and hands lines
   and options to **Dialogue Presenters** (`DialoguePresenterBase` subclasses; 3.0
-  replaced 2.x Dialogue Views), while commands go to registered handlers. Official
-  integrations exist for Unity, Godot (C# and GDScript editions) and Unreal; only the
-  Unity one is a stable release (status per engine is in the skill's Version notes).
+  replaced 2.x Dialogue Views), while commands go to registered handlers. The Godot
+  editions (GDScript and C#) are not yet stable releases (see the skill's Version notes).
 - **Localization**: Yarn Spinner tags every line with a `#line:` ID and exports
   string tables per locale. Ink has no built-in line-ID localization: either
   translate whole `.ink` files per locale, or tag lines (`#id:guard_01`) and look the

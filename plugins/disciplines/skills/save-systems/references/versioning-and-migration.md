@@ -2,7 +2,7 @@
 
 Contents: the version field; the migration chain; backups and rollback; format
 trade-offs; load-time validation checklist; where saves live and cloud sync
-(Godot, Unity, Unreal, Steam Cloud, consoles); what to store vs recompute.
+(Godot, Steam Cloud, consoles); what to store vs recompute.
 
 Saves outlive the code that wrote them. A player who saved in v1.0 expects to
 load in v1.4 after an update. Plan for schema evolution from the first release.
@@ -102,15 +102,6 @@ executable (often read-only, and replaced by updates):
   `custom_user_dir_name`) to drop the `Godot/app_userdata` part before you ship,
   because changing it later moves every player's saves. Web exports store
   `user://` in the browser's IndexedDB.
-- **Unity 6.3** `Application.persistentDataPath` — Windows
-  `%userprofile%\AppData\LocalLow\<company>\<product>`, Linux
-  `~/.config/unity3d/<company>/<product>`, macOS player
-  `~/Library/Application Support/unity.<company>.<product>`; Web uses IndexedDB;
-  tvOS returns an empty string (no persistent folder). Changing the company or
-  product name changes the folder.
-- **Unreal 5.8** `UGameplayStatics::SaveGameToSlot` / `AsyncSaveGameToSlot`
-  with a `USaveGame` subclass; the platform layer picks the folder and, on
-  consoles, the platform save API.
 
 **Steam Cloud.** Auto-Cloud syncs files under the root paths you configure in
 Steamworks (for example `WinAppDataRoaming`, `WinAppDataLocalLow`,

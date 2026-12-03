@@ -55,7 +55,7 @@ replication and prediction (`godot-multiplayer`).
 | First-shot spread | near zero | taps must feel exact; spread grows per shot and with movement |
 | Recoil | fixed pattern, mostly up then sideways, resets after ~0.3-0.5 s of no fire | learnable beats random |
 | Pitch clamp | ±89° | stops the view flipping |
-| FOV | 90° horizontal on PC, 70-80° on TV | Godot `Camera3D.fov` (default 75) and Unity `Camera.fieldOfView` are vertical by default |
+| FOV | 90° horizontal on PC, 70-80° on TV | Godot `Camera3D.fov` (default 75) is vertical by default |
 | Enemy reaction | 0.3-0.6 s before the first shot after spotting the player | human reaction is about 0.2-0.25 s |
 | Lag compensation window | cap the rewind | Source's `sv_maxunlag` defaults to 1 s |
 

@@ -158,4 +158,4 @@ Last verified: 2026-11-11.
 - Hearthstone hand cap and overdraw: https://hearthstone.wiki.gg/wiki/Hand.
 - Magic deck limits: Comprehensive Rules section 100.2 (https://magic.wizards.com/en/rules).
 - Hypergeometric figures computed with `math.comb` (60 cards, 4 copies: 39.9% in 7, 52.8% in 10).
-- Per-engine RNG calls in the reference were checked for Godot 4.7, Unity 6.3 and Phaser 4.
+- Per-engine RNG calls in the reference were checked for Godot 4.7.

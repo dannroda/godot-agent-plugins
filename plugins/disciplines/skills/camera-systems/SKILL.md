@@ -1,7 +1,7 @@
 ---
 name: camera-systems
 description: >
-  Builds and tunes game cameras, engine-neutral with Godot and Cinemachine 3 mappings: 2D follow
+  Builds and tunes game cameras, in Godot 4: 2D follow
   with deadzone and look-ahead, third-person orbit, first-person look and split-screen. Use when
   the camera lags, jitters while following, shows past the level edge, clips through walls or
   changes with frame rate. Not for shake (`game-feel`) or physics timestep jitter
@@ -11,8 +11,8 @@ description: >
 # Camera systems
 
 A good camera follows smoothly at any frame rate, leads the action, never shows outside the
-level and never clips through walls. This skill owns those techniques and maps them onto each
-engine's camera node or rig; prefer the engine's built-in rig before hand-rolling one.
+level and never clips through walls. This skill owns those techniques and maps them onto Godot's
+camera nodes; prefer the built-in nodes before hand-rolling one.
 
 ## When to use
 
@@ -29,10 +29,9 @@ look-sensitivity input curves (`input-systems`).
 
 1. **Decide what the camera serves.** Platformer (lead the jump, see hazards), top-down (centre
    with deadzone), third-person (orbit plus collision), first-person (look only).
-2. **Use the built-in rig first**: Godot `Camera2D` smoothing, limits and drag margins, or
-   `SpringArm3D`; Unity Cinemachine 3 (`CinemachineCamera` plus Position Composer, Orbital
-   Follow, Deoccluder, Confiner). Hand-roll only what the rig cannot do.
-3. **Smooth with `1 - exp(-rate * dt)`** or a critically damped spring (`SmoothDamp`), never a
+2. **Use the built-in rig first**: `Camera2D` smoothing, limits and drag margins, or
+   `SpringArm3D`. Hand-roll only what the rig cannot do.
+3. **Smooth with `1 - exp(-rate * dt)`** or a critically damped spring, never a
    fixed `lerp(a, b, 0.1)` per frame.
 4. **Add a deadzone, then look-ahead** eased toward its goal so direction flips don't whip.
 5. **Clamp the view, not the centre**, to the level rectangle, accounting for zoom.
@@ -72,8 +71,6 @@ func _follow(dt: float) -> void:
     global_position = global_position.lerp(target.global_position, t)
 # WRONG: global_position = global_position.lerp(target.global_position, 0.1)
 #        → faster smoothing at higher FPS; different feel on every machine.
-# Unity 6.3 LTS: Vector3.SmoothDamp(transform.position, target.position, ref vel, smoothTime) in
-# LateUpdate gives the same spring behavior with built-in frame-rate correction.
 ```
 
 ### 3. Deadzone + look-ahead (lead the player, ignore jitter)
@@ -106,8 +103,6 @@ func _process(_dt):
     pivot.rotation = Vector3(_pitch, _yaw, 0)
     # $SpringArm3D handles wall collision: set spring_length + collision_mask; the child
     # Camera3D slides in automatically. RIGHT: spring arm. WRONG: camera clips through walls.
-# Unity 6.3 LTS: a Cinemachine 3 CinemachineCamera (namespace Unity.Cinemachine) with an Orbital
-# Follow + Cinemachine Deoccluder; the CinemachineBrain on the Camera blends automatically.
 ```
 
 ### 5. Screen shake hook (owned trigger lives in `game-feel`)
@@ -117,22 +112,19 @@ func _process(_dt):
 var shake_offset := Vector2.ZERO                 # set each frame by game-feel (trauma^2 * noise)
 func _apply(final_focus: Vector2) -> void:
     global_position = final_focus + shake_offset  # shake rides ON TOP of smooth follow
-# Unity Cinemachine 3: CinemachineBasicMultiChannelPerlin (AmplitudeGain/FrequencyGain) for
-# continuous noise driven by trauma; for one-off impacts, a CinemachineImpulseSource on the
-# hitter plus a CinemachineImpulseListener on the camera.
 ```
 
 ## Gotchas
 
 - **`lerp(pos, target, const)` per frame** is frame-rate dependent: floatier at 30 FPS,
-  snappier at 144. Use `1 - exp(-rate * dt)` or `SmoothDamp`.
+  snappier at 144. Use `1 - exp(-rate * dt)` or a damped spring.
 - **Jitter while following a physics body**: the body moves at the physics tick (60 Hz) and the
   camera at the display rate. Turn on physics interpolation (Godot
   `physics/common/physics_interpolation`) and follow the body's interpolated transform in
   `_process` (`get_global_transform_interpolated()` in 3D), or follow in the physics step with
   `Camera2D.process_callback = CAMERA2D_PROCESS_PHYSICS`. Mixing the two is what jitters.
-- **One-frame lag** when following in the normal update before the target has moved. Follow in
-  `LateUpdate` (Unity) or after movement and physics resolve.
+- **One-frame lag** when following in the normal update before the target has moved. Follow after
+  movement and physics resolve.
 - **Camera parented to the moving player** inherits every bump and fights interpolation. Keep
   the camera on its own branch (or `top_level = true`) and follow in code or with a rig.
 - **Clamping the centre instead of the view** shows black past the edge. Clamp to
@@ -155,7 +147,7 @@ func _apply(final_focus: Vector2) -> void:
 
 - `references/follow-and-framing.md`: read for the smoothing derivation, a full deadzone plus
   look-ahead plus bounds 2D rig, orbit and first-person details, group framing and
-  split-screen, cutscene blends, and the Godot/Cinemachine 3 component mapping table.
+  split-screen, cutscene blends, and the Godot rig summary.
 
 ## Related skills
 
@@ -172,10 +164,6 @@ Last verified: 2026-11-30.
   `reset_smoothing()`; `InputEventMouseMotion.screen_relative`; physics interpolation and manual
   camera interpolation per
   https://docs.godotengine.org/en/4.7/tutorials/physics/interpolation/advanced_physics_interpolation.html.
-- Unity 6.3 LTS with Cinemachine 3.1 (3.1.8 is the latest release, 23 November 2026; namespace
-  `Unity.Cinemachine`). The 2.x names `CinemachineVirtualCamera`, `CinemachineCollider` and
-  `CinemachineFramingTransposer` are deprecated in 3.x
-  (https://packages.unity.com/com.unity.cinemachine).
 - PhantomCamera (Godot addon) latest release v0.12, 17 November 2026 (needs Godot 4.4+;
   `dead_zone_width`/`dead_zone_height` became `Vector2`)
   (https://github.com/ramokz/phantom-camera/releases/tag/v0.12).

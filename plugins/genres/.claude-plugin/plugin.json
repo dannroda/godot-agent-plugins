@@ -1,6 +1,6 @@
 {
   "name": "genres",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Compositional genre templates: platformer, roguelike, RPG, FPS, tower defense, card, visual novel, survival, puzzle.",
   "author": {
     "name": "Daniel Rodriguez Aires, Abhishek Barali and the awesome-gamedev-agent-skills contributors"

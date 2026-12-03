@@ -9,9 +9,9 @@ Contents:
 6. Accessibility
 7. Localization-ready layout
 
-Snippets target Godot 4.7 and Unity 6.3 LTS.
+Snippets target Godot 4.7.
 
-## 1. Scaling modes per engine
+## 1. Scaling modes
 
 **Godot 4.7** (Project Settings → Display → Window → Stretch):
 
@@ -24,14 +24,6 @@ Snippets target Godot 4.7 and Unity 6.3 LTS.
 
 Anchor HUD corners so `expand` puts the extra space where you want it. `keep_width`/`keep_height`
 pin one axis for hard 16:9 designs.
-
-**Unity 6.3 LTS** (`CanvasScaler` on each Canvas):
-
-- `UI Scale Mode = Scale With Screen Size`.
-- `Reference Resolution = 1920×1080` (or your art's design size).
-- `Screen Match Mode = Match Width Or Height`, `Match = 0.5` (blend). Use `1.0` if vertical
-  layout must never clip, `0.0` if horizontal must not.
-- `Reference Pixels Per Unit = 100` for sprite-based UI.
 
 ## 2. Safe-area math
 
@@ -49,18 +41,15 @@ anchorMax = ((safe.x + safe.w) / screenW,       (safe.y + safe.h) / screenH)
 - **Godot:** `DisplayServer.get_display_safe_area()` → `Rect2i` in pixels; reapply on
   `size_changed`. Only Android and iOS implement it; elsewhere it returns the usable screen rect
   (taskbar excluded), so apply it only when `OS.has_feature("mobile")`.
-- **Unity:** `Screen.safeArea` → `Rect` in pixels; recompute when `Screen.width/height` or
-  `Screen.orientation` changes (cache the last applied rect to avoid per-frame work).
 
 ## 3. Focus navigation (full pattern)
 
 Requirements for controller/keyboard usability:
 
-1. **Initial focus** on every screen open (`grab_focus()` / `EventSystem.SetSelectedGameObject`).
-2. **Explicit neighbors** for predictable movement (Godot `focus_neighbor_*`; Unity `Navigation`
-   = Explicit with up/down/left/right, or Automatic for simple grids).
-3. **Visible focus style** distinct from hover (theme focus stylebox / Unity Selectable
-   transition). Never rely on color alone (see accessibility).
+1. **Initial focus** on every screen open (`grab_focus()`).
+2. **Explicit neighbors** for predictable movement (`focus_neighbor_*`; leave the automatic
+   guess for simple grids).
+3. **Visible focus style** distinct from hover (theme focus stylebox). Never rely on color alone (see accessibility).
 4. **Wrap or stop** intentionally at list ends; trap focus inside modal dialogs.
 5. **Device coexistence:** moving the mouse can update selection; a gamepad press acts on the
    focused control. Don't clear focus when the mouse moves.
@@ -142,7 +131,7 @@ func _set_interactive(screen: Control, on: bool) -> void:
 
 ## 7. Localization-ready layout
 
-- Externalize strings (Godot `tr()` + translation CSV/PO; Unity Localization package). Never bake
+- Externalize strings (`tr()` + translation CSV/PO). Never bake
   display text into layout logic.
 - Let containers **size to content** so longer translations (German is ~30% longer) don't clip.
   Avoid fixed-width buttons sized to English.
@@ -152,7 +141,6 @@ func _set_interactive(screen: Control, on: bool) -> void:
 ## Primary sources
 
 - [Godot 4.7: Multiple resolutions](https://docs.godotengine.org/en/4.7/tutorials/rendering/multiple_resolutions.html)
-- [Unity Input System: UI support](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.19/manual/UISupport.html)
 - [Xbox Accessibility Guideline 101: Text display](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/101)
 - [Xbox Accessibility Guideline 102: Contrast](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/102)
 - [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/)

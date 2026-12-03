@@ -1,13 +1,13 @@
 # Profiling and budgets
 
-Targets Godot 4.7, Unity 6.3 LTS and Unreal 5.8.
+Targets Godot 4.7.
 
 Contents:
 1. CPU-vs-GPU triage
-2. Per-engine profiler quick start (Godot, Unity, Unreal, external tools)
+2. Profiler quick start (Godot and external tools)
 3. Pooling manager
 4. Batching and instancing rules
-5. Allocation and GC guidance
+5. Allocation guidance
 6. Do-less techniques
 7. Asset budgets and mobile thermals
 
@@ -44,24 +44,6 @@ the change. Faster scripts alone usually won't help a frame limited by GPU work.
 - Native-code traces: an engine built from source with `scons profiler=tracy` (or `perfetto`,
   `instruments`) streams engine zones to that profiler.
 
-**Unity 6.3 LTS**
-- **Profiler** window: CPU Usage, GPU Usage, Rendering, Memory modules. Use **Deep Profile**
-  sparingly (high overhead, skews numbers).
-- **Frame Debugger** to step draw calls and see what breaks batching (SetPass calls, batches).
-- Code: `ProfilerRecorder` on the built-in counters `"CPU Main Thread Frame Time"`,
-  `"GPU Frame Time"` (release players need **Frame Timing Stats** enabled) and
-  `"GC Allocated In Frame"` (development players only) for an in-build HUD/CSV;
-  `FrameTimingManager` for CPU/GPU frame times.
-- **Profile a Development build on device** (`Autoconnect Profiler`), not just the editor.
-- **Project Auditor** (`com.unity.project-auditor` package) statically flags costly code and
-  settings before you profile.
-
-**Unreal 5.8**
-- Console: `stat unit` (Frame / Game / Draw / RHIT / GPU ms — Game is the game thread, Draw the
-  render thread, both CPU), `stat fps`, `stat scenerendering` (draw calls, primitives),
-  `stat game`, `stat gpu`, `stat hitches` (logs frames over `t.HitchFrameTimeThreshold`).
-- **Unreal Insights** for full timeline traces; `ProfileGPU` (Ctrl+Shift+,) for a GPU breakdown.
-
 **External tools (engine-agnostic)**
 - **RenderDoc**: GPU frame capture for Vulkan, D3D11/12 and OpenGL/ES on
   Windows, Linux and Android; no Metal. On Apple platforms use the Xcode Metal debugger and
@@ -88,28 +70,20 @@ decide an overflow policy (grow, or recycle the oldest).
 
 - **What breaks a batch:** a different material, texture, or render state between objects. Share
   materials and **atlas** textures so runs of objects submit as one draw call.
-- **Identical meshes, many instances** → GPU instancing: Unity (enable *GPU Instancing* on the
-  material — but under URP/HDRP an SRP Batcher-compatible shader is drawn by the SRP Batcher
-  instead; for large counts enable the **GPU Resident Drawer**, which needs the Forward+ path and
-  a compute-capable graphics API other than OpenGL ES) / Godot `MultiMesh` +
-  `MultiMeshInstance2D/3D` / Unreal Instanced Static Mesh (always, if the project uses only
-  Nanite) or Hierarchical ISM (thousands of instances that don't move).
-- **Static geometry** → static batching (Unity), mark static; bake where possible. Unity's
-  dynamic batching is no longer recommended outside low-end devices: its CPU cost can exceed the
-  draw calls it saves.
+- **Identical meshes, many instances** → `MultiMesh` + `MultiMeshInstance2D/3D`.
+- **Static geometry** → bake lighting and occlusion where possible; merge small static meshes
+  that share a material.
 - **2D** → texture atlases + a shared material batch sprites; avoid per-sprite materials.
-- **UI** → minimize canvas rebuilds (Unity: split static/dynamic canvases); a changing element
-  shouldn't dirty the whole canvas.
+- **UI** → a changing element (a timer label) shouldn't force a large container to re-layout every
+  frame; keep frequently changing controls out of big nested containers.
 - **Lights/shadows** → bake static lighting; cap real-time shadow casters; cull small shadows.
 
-## 5. Allocation / GC guidance
+## 5. Allocation guidance
 
-- **C# (Unity):** no per-frame `new`, no LINQ in `Update`, avoid boxing (e.g. `enum` as dictionary
-  key), use `NonAlloc` physics queries, reuse `List`/arrays (`Clear()` not realloc), prefer
-  structs for small hot data, cache `GetComponent`/`Find` results. The goal is **0 B GC.Alloc per
-  frame** in steady state.
-- **GDScript (Godot):** don't build new `Array`/`Dictionary` each `_process`; reuse; prefer typed
+- **GDScript:** don't build new `Array`/`Dictionary` each `_process`; reuse; prefer typed
   arrays; avoid heavy work in `_process` that belongs on a timer/signal.
+- **C#:** no per-frame `new`, no LINQ and no boxing in `_Process`, reuse lists (`Clear()`),
+  cache node references: in steady state the garbage collector should have nothing to collect.
 - **General:** strings are a classic hidden allocator (concatenation, formatting) — build them
   rarely, cache results.
 

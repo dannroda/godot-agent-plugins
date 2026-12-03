@@ -29,10 +29,9 @@ smoothing (`camera-systems`), CPU cost of the simulation (`performance-optimizat
 ## Core workflow
 
 1. **Read the current settings first**: tick rate, max steps per frame, interpolation, physics
-   engine (Godot `[physics]` in `project.godot`; Unity `ProjectSettings/TimeManager.asset` and
-   `DynamicsManager.asset`). Change one knob at a time.
+   engine (`[physics]` in `project.godot`). Change one knob at a time.
 2. **Simulate in the fixed step.** Forces, velocities and collision reads go in
-   `_physics_process` / `FixedUpdate` and use that step's `dt`.
+   `_physics_process` and use that step's `dt`.
 3. **Interpolate rendering** between ticks with the engine's built-in option before
    hand-rolling it.
 4. **Stop tunnelling**: keep `speed / tick_rate` below the thinnest wall, or enable CCD on the
@@ -48,7 +47,7 @@ smoothing (`camera-systems`), CPU cost of the simulation (`performance-optimizat
 ### 1. Fixed step for simulation, interpolation for display
 
 ```gdscript
-func _physics_process(dt):                  # Unity: FixedUpdate()
+func _physics_process(dt):
     velocity += gravity * dt                # integrate with the FIXED dt
     move_and_slide()
 # WRONG: forces or movement in _process/Update with the frame dt: speed and collisions then
@@ -56,8 +55,7 @@ func _physics_process(dt):                  # Unity: FixedUpdate()
 ```
 
 Turn on the built-in interpolation: Godot `physics/common/physics_interpolation = true` (off by
-default; it covers 2D and 3D nodes), Unity `Rigidbody.interpolation = Interpolate` on the player
-and the bodies the camera follows. Hand-roll (`Engine.get_physics_interpolation_fraction()`,
+default; it covers 2D and 3D nodes). Hand-roll (`Engine.get_physics_interpolation_fraction()`,
 lerp previous to current) only for something the engine does not cover, and never both on one
 node.
 
@@ -66,8 +64,6 @@ node.
 ```gdscript
 body.continuous_cd = true                    # RigidBody3D: a bool
 body2d.continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY   # RigidBody2D: an enum; see Gotchas
-# Unity: CollisionDetectionMode.ContinuousSpeculative (cheap, covers dynamic bodies) or
-# ContinuousDynamic (fast vs fast). Plain Continuous only sweeps against static colliders.
 const MAX_SPEED := 40.0
 if velocity.length() > MAX_SPEED:
     velocity = velocity.normalized() * MAX_SPEED
@@ -78,10 +74,10 @@ if velocity.length() > MAX_SPEED:
 
 ```gdscript
 body.mass = 2.0               # relative weight in collisions; does not change fall speed
-body.linear_damp = 0.5        # drag (Unity 6: linearDamping, formerly drag)
-body.gravity_scale = 1.5      # per-object gravity (Unity: Rigidbody2D.gravityScale)
+body.linear_damp = 0.5        # drag
+body.gravity_scale = 1.5      # per-object gravity
 var material := PhysicsMaterial.new()
-material.bounce = 0.2         # restitution 0..1 (Unity: PhysicsMaterial.bounciness)
+material.bounce = 0.2         # restitution 0..1
 material.friction = 0.8
 body.physics_material_override = material
 ```
@@ -97,8 +93,7 @@ pickup.collision_layer = LAYER.pickup
 pickup.collision_mask  = LAYER.player        # the pickup only reacts to the player
 ```
 
-Write the same table into the engine's layer names (Godot `[layer_names]` in `project.godot`;
-Unity's Physics collision matrix) so the editor and code agree.
+Write the same table into the engine's layer names (`[layer_names]` in `project.godot`) so the editor and code agree.
 
 ### 5. Tunnel test (headless, exits 1 on failure)
 
@@ -194,12 +189,10 @@ is reading the frame `dt`.
 - **One-sided layer setup**: A scans B but B does not scan A. Check both directions of the
   matrix.
 - **Huge `dt` after a hitch** launches bodies. Clamp steps per frame (Godot
-  `physics/common/max_physics_steps_per_frame`, default 8; Unity Maximum Allowed Timestep). The
+  `physics/common/max_physics_steps_per_frame`, default 8). The
   price is slow motion below `tick_rate / max_steps` FPS.
 - **Teleports smear across the screen** with interpolation on. Godot: call
-  `reset_physics_interpolation()` after moving the node. Unity: with interpolation on, the
-  physics system owns the transform and ignores a direct `transform` write unless it is followed
-  by `Physics.SyncTransforms()`; move the Rigidbody instead.
+  `reset_physics_interpolation()` after moving the node.
 - **Feel changes after raising the tick rate**: Godot (GodotPhysics and Jolt alike) damps by
   multiplying velocity by `1 - damp * step` each tick, clamped at 0, so large damping values
   behave differently at another tick rate. Re-tune them after changing
@@ -229,6 +222,3 @@ Last verified: 2026-11-11.
   `velocity *= max(1 - damp * step, 0)` in both `modules/jolt_physics/objects/jolt_body_3d.cpp`
   and `modules/godot_physics_3d/godot_body_3d.cpp` at the 4.7-stable tag.
 - The tunnel test, the CCD mode results and the rate probe were run on Godot 4.7.2 headless.
-- Unity 6.3: interpolation takes control of the transform and needs `Physics.SyncTransforms`
-  after a direct write
-  (https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/rigidbody/interpolation).

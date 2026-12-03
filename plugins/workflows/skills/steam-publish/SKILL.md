@@ -30,9 +30,8 @@ user at the Steamworks docs and their own advisers).
 **Steamworks SDK integration is out of scope.** For `SteamAPI_Init`, achievements, stats,
 Steam Input, overlay, Cloud, lobbies or networking in game code, read Valve's
 [Steamworks API overview](https://partner.steamgames.com/doc/sdk/api) and use the engine's
-binding: [GodotSteam](https://godotsteam.com/) for Godot,
-[Steamworks.NET](https://steamworks.github.io/) or Facepunch.Steamworks for Unity and C#, or
-Unreal's Online Subsystem Steam plugin. This skill only uses the SDK's `tools/ContentBuilder`.
+binding: [GodotSteam](https://godotsteam.com/), or for C# projects
+[Steamworks.NET](https://steamworks.github.io/) or Facepunch.Steamworks. This skill only uses the SDK's `tools/ContentBuilder`.
 
 ## One-time setup (the user does these)
 

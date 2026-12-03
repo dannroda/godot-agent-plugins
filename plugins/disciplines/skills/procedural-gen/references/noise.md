@@ -12,10 +12,8 @@ implementing correct gradient noise is fiddly and rarely worth it.
 Libraries by ecosystem: `FastNoiseLite` (C/C++/C#/Rust/JS/GLSL/HLSL and many
 more; built into Godot 4 as the `FastNoiseLite` resource, whose
 `get_noise_2d()` returns about `-1..1`), `opensimplex` (Python), `simplex-noise`
-(JS/TS), `Unity.Mathematics.noise` (`snoise`/`cnoise`, `-1..1`) or
-`Mathf.PerlinNoise` (Unity, about `0..1` and may slightly overshoot). Rescale to a
-known range before combining. `Mathf.PerlinNoise` takes no seed: derive a large
-per-seed offset added to the coordinates instead.
+(JS/TS). Rescale to a known range before combining. A noise function that takes
+no seed can still be seeded: add a large per-seed offset to the coordinates.
 
 ## Frequency and wavelength
 

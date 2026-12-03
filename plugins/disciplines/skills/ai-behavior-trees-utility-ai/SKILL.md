@@ -4,13 +4,13 @@ description: >
   Engine-neutral behavior tree and utility AI code for NPCs in any language: Blackboard, reactive
   composites, decorators and response-curve scoring. Use when an enemy keeps chasing after losing
   sight, restarts its action every frame or flip-flops between choices. Not for FSMs, steering or
-  pathfinding (`game-ai`) or Unreal BT, EQS and StateTree.
+  pathfinding (`game-ai`).
 ---
 
 # Behavior trees and Utility AI
 
 A behavior tree (BT) gives an agent ordered, interruptible priorities; Utility AI scores every
-option and picks the most wanted one. The code is plain C# so it ports to any engine; the
+option and picks the most wanted one. The code is plain C# (Godot 4 C# for vectors), so it ports to GDScript line by line; the
 non-obvious part is the lifecycle contract (who resets what, and when), which is where almost
 every BT bug lives.
 
@@ -27,7 +27,7 @@ every BT bug lives.
 ## Workflow
 
 1. **Read what exists.** Find the current AI code, its tick site and how it reads the world. If
-   the project already ships a BT plugin (Godot LimboAI or Beehave, Unity Behavior, NodeCanvas),
+   the project already ships a BT plugin (LimboAI or Beehave),
    extend it instead of adding a second runtime.
 2. **Pick the default shape: BT outside, utility inside.** The BT decides engage, flee or patrol;
    a utility node inside the engage branch picks how. Use utility at the top only when every
@@ -96,7 +96,7 @@ softmax (temperature about 0.2) when designers want variety without silly picks.
 
 ## Headless tick test
 
-Run this shape in the project's test runner (Unity Test Framework, GdUnit4, xUnit) before
+Run this shape in the project's test runner (GdUnit4, xUnit) before
 tuning by eye; `Assert` stands for the framework's assertion. A probe leaf counts ticks and
 resets, so lifecycle bugs show up as numbers.
 
@@ -168,14 +168,10 @@ aborts its action; a cooldown still blocks after its branch is aborted; utility 
 
 Last verified: 2026-11-11.
 
-- The C# compiles with no engine types. Example leaves use Unity 6 `Vector2` member names
-  (`magnitude`, `normalized`, `sqrMagnitude`); Godot 4 C# uses `Length()`, `Normalized()`,
-  `LengthSquared()`; `System.Numerics.Vector2` uses `Length()` and `Vector2.Normalize(v)`.
-- The repository test `tests/test_ai_examples.py` compiles the published blocks with the .NET 10
-  SDK and runs the lifecycle scenarios.
-- BT plugins worth extending instead of replacing (latest releases at check): Unity Behavior
-  `com.unity.behavior` 1.0.17, LimboAI 1.8.1 and Beehave 2.9.3 for Godot.
+- The tree runtime uses no engine types. Example leaves use Godot 4 C#'s `Vector2` (`Length()`,
+  `Normalized()`, `LengthSquared()`).
+- BT plugins worth extending instead of replacing (latest releases at check): LimboAI 1.8.1 and
+  Beehave 2.9.3.
 - Sources: compensation factor from Dave Mark and Mike Lewis, "Building a Better Centaur: AI at
-  Massive Scale", GDC 2015 AI Summit (https://www.gdcvault.com/play/1021848); Unity package
-  registry (https://packages.unity.com/com.unity.behavior); GitHub releases of
+  Massive Scale", GDC 2015 AI Summit (https://www.gdcvault.com/play/1021848); GitHub releases of
   limbonaut/limboai and bitbrain/beehave.

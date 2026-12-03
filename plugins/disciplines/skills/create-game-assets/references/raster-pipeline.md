@@ -52,18 +52,7 @@ textures that shrink substantially; set `texture_repeat` (or the 3D material's r
 textures designed to tile. Verify `Sprite2D`, `TileSet`, atlas regions, and animation frames in the
 editor.
 
-**Unity 6.3 LTS:** set Texture Type to Sprite (2D and UI), choose Single/Multiple correctly, set a
-consistent Pixels Per Unit, filter mode, compression, mipmaps, mesh type, and sprite slicing.
-Disable Read/Write unless runtime pixel access is actually required because it adds memory cost.
-
-**Phaser/PixiJS/web:** keep atlas metadata and image filenames stable; use nearest sampling and
-integer camera scaling for pixel art; prevent browser/CSS resizing from introducing blur; inspect
-texture bleeding under the real renderer.
-
 ## Primary documentation
 
 - [Godot 4.7 Image](https://docs.godotengine.org/en/4.7/classes/class_image.html)
 - [Godot 4.7 Texture2D](https://docs.godotengine.org/en/4.7/classes/class_texture2d.html)
-- [Unity 6.3 sprite import settings](https://docs.unity3d.com/6000.3/Documentation/Manual/texture-type-sprite.html)
-- [Phaser asset concepts](https://docs.phaser.io/phaser/concepts/loader)
-- [PixiJS Assets guide](https://pixijs.com/8.x/guides/components/assets)

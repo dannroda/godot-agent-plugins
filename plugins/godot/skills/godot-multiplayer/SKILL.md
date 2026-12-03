@@ -4,7 +4,7 @@ description: >
   Godot 4.7 high-level multiplayer: ENet host and join, @rpc with rpc_id(), MultiplayerSpawner and
   MultiplayerSynchronizer, with a two-instance headless test. Use for online or LAN co-op in
   Godot, or a rejected RPC, spawned nodes missing on clients, or state that does not sync. Not for
-  Roblox, server exports (`godot-export`) or local split-screen
+  server exports (`godot-export`) or local split-screen
   (`camera-systems`).
 ---
 

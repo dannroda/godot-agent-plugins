@@ -27,7 +27,7 @@ across sessions (`save-systems`).
 ## Core workflow
 
 1. **Inspect the project**: existing `.ink`/`.yarn`/`.yarnproject` files, an installed
-   integration (ink-unity-integration, inkjs, Yarn Spinner for Unity or Godot), or a JSON graph.
+   integration (an ink port, Yarn Spinner for Godot), or a JSON graph.
    Keep what exists.
 2. **Choose the tool.**
    - **Ink**: prose-first, weave and gather flow, read counts as free flags; best for
@@ -175,8 +175,6 @@ Yarn Spinner 2.x.
   hides typos. `<<declare>>` everything.
 - **Yarn 3 syntax in a Yarn 2 project** (`<<once>>`, `<<detour>>`, `when:` node groups) fails
   with "requires version 3 or later". Check the `.yarnproject` language version.
-- **Ink Unity integration 2.0** imports `.ink` as an `InkFile` asset; code that loaded the old
-  generated `.json` `TextAsset` must switch to `new Story(inkFile.storyJson)`.
 - **Dead ends** (a node with no next, choices or end) silently stall the conversation. The
   validation step catches them.
 - **`eval()` on dialogue expressions** runs arbitrary code from data files and mods. Use a
@@ -200,10 +198,10 @@ Yarn Spinner 2.x.
 
 Last verified: 2026-11-30.
 
-- Ink 1.2.1 (May 2026) with ink-unity-integration 2.0.0 (July 2026); `inklecate` exits with code
+- Ink 1.2.1 (May 2026); `inklecate` exits with code
   1 on compile errors and defaults its output to `<name>.ink.json`
   (https://github.com/inkle/ink/releases, inklecate `CommandLineTool.cs`).
-- Yarn Spinner 3.3 (November 2026): compiler 3.3.2, Yarn Spinner for Unity 3.3.2, `ysc` 3.3.4
+- Yarn Spinner 3.3 (November 2026): compiler 3.3.2, `ysc` 3.3.4
   with `compile`, `run`, `tag` and `extract`; `ysc run` crashes with "Responder is null!" in
   3.3.0 to 3.3.4, while `ysc` 3.2.2 (needs the .NET 9 runtime) still plays scripts. Since 3.3 a
   function the compiler has no declaration for is a compile error (only a warning in a
@@ -211,9 +209,9 @@ Last verified: 2026-11-30.
   methods they need (https://github.com/YarnSpinnerTool/YarnSpinner/releases,
   https://github.com/YarnSpinnerTool/YarnSpinner-Console,
   https://www.nuget.org/packages/YarnSpinner.Console).
-- Yarn Spinner engine status: Unity stable; Godot GDScript edition 3.3.3, labelled Early Access
-  3.3 (Godot 4.6 or later, standard or .NET build); Godot C# edition marked work-in-progress
-  without official support; Unreal listed as a pre-release for UE 5.7 or later
+- Yarn Spinner for Godot: GDScript edition 3.3.3, labelled Early Access
+  3.3 (Godot 4.6 or later, standard or .NET build); C# edition marked work-in-progress
+  without official support
   (https://yarnspinner.dev, https://yarnspinner.dev/docs/changelog/godot-gdscript/,
   https://github.com/YarnSpinnerTool/YarnSpinner-Godot-GDScript,
   https://github.com/YarnSpinnerTool/YarnSpinner-Godot).

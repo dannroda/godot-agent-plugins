@@ -20,9 +20,8 @@ maintainable at scale (dozens–hundreds of agents), and how to combine the two 
 
 ## Performance & profiling
 
-- **Profile before optimizing.** Measure AI time in the engine profiler (Unity Profiler, Godot
-  Monitors, Unreal `stat game`). The usual cost is not the tree walk — it is what the *leaves* do
-  (raycasts, pathfinding, `FindObjectsByType`). Cache perception; pathfind on a timer, not per tick.
+- **Profile before optimizing.** Measure AI time in Godot's profiler and Monitors. The usual cost is not the tree walk — it is what the *leaves* do
+  (raycasts, pathfinding, `get_nodes_in_group` scans). Cache perception; pathfind on a timer, not per tick.
 - **Tick on a decision cadence, not per frame.** 5–15 Hz is imperceptible for most NPCs and cuts
   cost 4–10×. Drive the tree from an accumulator that adds frame `dt` and ticks once it passes
   the decision interval, passing the accumulated time as the tree's `dt`.

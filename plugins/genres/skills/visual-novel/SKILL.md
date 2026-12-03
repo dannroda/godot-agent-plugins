@@ -84,7 +84,7 @@ def show_line(speaker, text):
 
 Godot 4.7: `RichTextLabel.visible_characters` with `visible_characters_behavior =
 TextServer.VC_CHARS_AFTER_SHAPING` (the default leaves hidden text out of line breaking, so
-words still jump). Unity 6.3: `TMP_Text.maxVisibleCharacters`.
+words still jump).
 
 ## Gotchas
 
@@ -131,7 +131,4 @@ Last verified: 2026-11-30.
   errors) (inklecate/CommandLineTool.cs in https://github.com/inkle/ink, ink 1.2.1).
 - inkjs 2.4.0 typings: `Continue()`, `canContinue`, `currentChoices`, `currentTags`,
   `ChooseChoiceIndex()`, `state.ToJson()`, `state.LoadJson()`.
-- Yarn Spinner for Unity 3.3.2 is the latest release (2026-11-17,
-  https://github.com/YarnSpinnerTool/YarnSpinner-Unity/releases/tag/v3.3.2);
-  `DialogueRunner.Dialogue.CurrentNode` (refs §4) still exists in it.
 - Reading speed and words-per-hour figures are rough design estimates.

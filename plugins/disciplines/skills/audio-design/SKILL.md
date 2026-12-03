@@ -1,9 +1,8 @@
 ---
 name: audio-design
 description: >
-  Engine-neutral game audio technique: bus layout, volume sliders in decibels, loudness, ducking
-  music under dialogue, adaptive music and SFX variation, with Godot, Unity and FMOD/Wwise
-  mappings. Use when mixing a game, making music react to combat, fixing repetitive footsteps or
+  Game audio technique for Godot 4: bus layout, volume sliders in decibels, loudness, ducking
+  music under dialogue, adaptive music and SFX variation, with FMOD/Wwise notes. Use when mixing a game, making music react to combat, fixing repetitive footsteps or
   beat sync, or a mix that clips or pumps. Not for the Godot audio API (`godot-audio`).
 ---
 
@@ -11,8 +10,8 @@ description: >
 
 Game audio is a mixing graph plus a music system. Every sound plays into a small set of buses
 that the settings sliders and ducking act on, and music reacts to play through layers and
-segments instead of one loop. This skill owns those decisions; `godot-audio`, Unity's
-AudioMixer or FMOD/Wwise supply the API.
+segments instead of one loop. This skill owns those decisions; `godot-audio` or FMOD/Wwise
+supply the API.
 
 ## When to use
 
@@ -49,7 +48,7 @@ bundle.
 
 ## Patterns
 
-Snippets are Godot 4.7 GDScript; the Unity 6.3 LTS and middleware equivalents follow each one.
+Snippets are Godot 4.7 GDScript.
 
 ### 1. Bus routing and slider-to-gain mapping
 
@@ -69,11 +68,6 @@ func set_bus_volume(bus_name: StringName, slider01: float) -> void:
 # WRONG: AudioServer.set_bus_volume_db(idx, slider01): "0.5" is +0.5 dB (no audible
 # change) and 0 is 0 dB (full volume).
 ```
-
-Unity 6.3 LTS: expose the group's Volume as a mixer parameter, then
-`mixer.SetFloat("MusicVolume", 20f * Mathf.Log10(Mathf.Max(gain * gain, 0.0001f)))` (the mixer
-floor is -80 dB). An `AudioSource` whose Output group is empty plays outside your mixer groups,
-so no category slider or snapshot affects it: route every source.
 
 ### 2. Ducking via sidechain (music dips under voice)
 
@@ -102,10 +96,6 @@ func duck_music(active: bool) -> void:
         func(db: float) -> void: AudioServer.set_bus_volume_db(idx, db), from, to, 0.25)
 ```
 
-Unity 6.3 LTS: add a **Duck Volume** effect to the Music group and a **Send** effect on the Voice
-group targeting it. FMOD Studio and Wwise have sidechain/auto-ducking on buses; prefer those over
-script tweens when the project already uses middleware.
-
 ### 3. SFX variation (kill the "machine gun" repeat)
 
 ```gdscript
@@ -120,12 +110,6 @@ func make_footsteps(samples: Array[AudioStream]) -> void:
     $Footsteps.stream = rnd
     $Footsteps.max_polyphony = 4              # overlapping steps without new players
 ```
-
-Unity 6.3 LTS: put the takes in an **Audio Random Container** asset (Random or Shuffle playback,
-Avoid Repeating Last, volume and pitch randomization) and assign it to the `AudioSource`'s
-Audio Resource (`AudioSource.resource`); with Manual trigger each `Play()` picks a new take. For
-full script control, keep an array of clips, pick one that differs from the last, set `pitch` in
-a small range, and call `PlayOneShot` on a pooled `AudioSource`.
 
 ### 4. Beat-synced events (quantize to the music grid)
 
@@ -152,16 +136,12 @@ func time_until_next_beat() -> float:
 # At an exact non-negative beat boundary, NEXT means one full beat later.
 ```
 
-Unity 6.3 LTS: read `AudioSettings.dspTime` and schedule with `AudioSource.PlayScheduled(dspTime)`
-for sample-accurate starts.
-
 ## Gotchas
 
 - **Slider values used as dB.** `set_bus_volume_db(idx, 0.5)` is +0.5 dB, and 0 is full volume.
   Convert, and square or cube the slider first: a raw linear-amplitude slider barely changes over
   most of its travel and then drops off at the bottom.
-- **Sources that bypass the mix.** A Unity `AudioSource` with an empty Output, or a Godot player
-  left on `Master`, ignores the category sliders and snapshots.
+- **Sources that bypass the mix.** A player left on `Master` ignores the category sliders and snapshots.
 - **Ducking that overwrites the player's slider.** Tweening the Music bus back to 0 dB discards
   their setting. Duck a separate bus between Music and Master, or use the compressor.
 - **Godot `attack_us` is in microseconds** (20-2000), while `release_ms` is milliseconds; a value
@@ -171,7 +151,7 @@ for sample-accurate starts.
 - **Clipping the master.** Summed sounds pass 0 dBFS and distort. Leave headroom; a limiter on
   Master is a safety net, not the mixer.
 - **Beat sync from frame time** drifts within seconds. Use the playback position, plus time since
-  the last mix, minus output latency (Unity: `AudioSettings.dspTime` and `PlayScheduled`).
+  the last mix, minus output latency.
 - **Stems started by separate players** drift apart over a long loop. Use one synchronized
   stream (Godot `AudioStreamSynchronized`) or middleware.
 - **Bar-quantized switches on `AudioStreamWAV`** never quantize: only Ogg Vorbis and MP3 streams
@@ -206,7 +186,5 @@ Last verified: 2026-11-30.
   `AudioStreamInteractive` with `TRANSITION_FROM_TIME_NEXT_BAR`; `bpm`/`bar_beats` exist on
   `AudioStreamOggVorbis` and `AudioStreamMP3` only (Godot 4.7.2 class reference). Movie Maker
   under `--headless` crashed in a local 4.7.2 test; it worked under `xvfb-run`.
-- Unity 6.3 LTS: Audio Random Container assigned via `AudioSource.resource`; mixer floor -80 dB;
-  `AudioSettings.dspTime` with `AudioSource.PlayScheduled`.
 - ffmpeg `ebur128` filter with `peak=true` reports BS.1770 integrated loudness and true peak
   (https://ffmpeg.org/ffmpeg-filters.html#ebur128); tested with ffmpeg 6.1.

@@ -31,9 +31,9 @@ public sealed class Patrol : Leaf
     {
         var pos = bb.Get<Vector2>("position");
         var goal = _points[_i];
-        if ((goal - pos).magnitude > 0.2f)
+        if ((goal - pos).Length() > 0.2f)
         {
-            bb.Set("position", pos + (goal - pos).normalized * _speed * dt);
+            bb.Set("position", pos + (goal - pos).Normalized() * _speed * dt);
             return Status.Running;
         }
         _waited += dt;                                  // reached a waypoint: pause, then advance

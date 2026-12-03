@@ -3,7 +3,7 @@ name: save-systems
 description: >
   Engine-neutral save and load with Godot and Python code: what to serialize, slots and autosave,
   atomic writes and versioned migration. Use for save/load or a continue button, or saves that
-  corrupt after a crash or break after a patch. Not for Roblox DataStores,
+  corrupt after a crash or break after a patch. Not for
   data assets (`godot-resources`) or genre save screens (`rpg`,
   `visual-novel`).
 ---
@@ -21,7 +21,7 @@ versioning, slots and location. Genre skills decide what goes in it.
 - Save slots, quicksave, autosave, crash-safe writes, backups.
 - Old saves failing after a code or content change.
 
-**Not this skill:** Roblox cloud persistence, the data model itself
+**Not this skill:** the data model itself
 (`godot-resources`), rebinding data shape (`input-systems`), save
 screens and rollback in a visual novel (`visual-novel`).
 

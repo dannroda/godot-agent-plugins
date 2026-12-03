@@ -141,8 +141,6 @@ Hand-rolled grid A* is ideal for 2D tile games and for understanding the
 algorithm. For 3D worlds, arbitrary geometry, dynamic obstacle avoidance, and
 agent radius/height, prefer the engine's baked navigation:
 
-- **Unity** — bake a `NavMeshSurface` (AI Navigation package) and drive a
-  `NavMeshAgent`.
 - **Godot** — `NavigationRegion2D/3D` + `NavigationAgent2D/3D`, querying
   `NavigationServer2D/3D` for paths. For a tile grid, the built-in `AStarGrid2D`
   already implements this file: set `region` and `cell_size`, set `diagonal_mode`

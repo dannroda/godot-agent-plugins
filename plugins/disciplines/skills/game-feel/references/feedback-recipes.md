@@ -2,12 +2,12 @@
 
 Contents:
 1. The trauma model and tuning ranges
-2. Easing cheat sheet, plus an eased pop for Unity without a tween package
+2. Easing cheat sheet
 3. The rest of the feedback menu (flash, knockback, number pop, particles, freeze)
 4. Accessibility toggles
-5. Per-engine binding summary
+5. Godot binding summary
 
-Snippets target Godot 4.7 and Unity 6.3 LTS.
+Snippets target Godot 4.7.
 
 ## 1. The trauma model (why shake feels good)
 
@@ -40,30 +40,6 @@ Tunable starting points: `max_offset = (8..16, 6..10) px`, `max_roll = 0.05..0.1
 | Anticipation / wind-up | ease-in | `TRANS_CUBIC`, `EASE_IN` | slow start before a fast action |
 | Smooth A→B both ends | ease-in-out | `TRANS_SINE`, `EASE_IN_OUT` | camera moves, menu slides |
 
-Unity 6.3 LTS has no built-in tween library; options in order of preference: `Vector3.SmoothDamp`
-for spring-like follow, `Mathf.SmoothStep`/hand-rolled ease in a coroutine, Animator curves,
-or a third-party tween package if the project already uses one. Keep the *curve choice* the
-same regardless of tool.
-
-```csharp
-// Unity 6.3 LTS: an eased scale "pop" in a coroutine (no external deps).
-static float EaseOutBack(float k) {                     // 0 -> 1, peaks ~10% past 1
-    const float c1 = 1.70158f, c3 = c1 + 1f;
-    float m = k - 1f;
-    return 1f + c3 * m * m * m + c1 * m * m;
-}
-
-IEnumerator Pop(Transform t, float dur = 0.18f) {
-    var squash = new Vector3(1.3f, 0.7f, 1f);            // squash on the event
-    for (float e = 0f; e < dur; e += Time.deltaTime) {
-        // Unclamped, so the overshoot past Vector3.one survives the lerp.
-        t.localScale = Vector3.LerpUnclamped(squash, Vector3.one, EaseOutBack(e / dur));
-        yield return null;
-    }
-    t.localScale = Vector3.one;
-}
-```
-
 ## 3. The rest of the feedback menu
 
 - **Flash:** tint the sprite/material white for 1–3 frames on hit (`modulate`/material color),
@@ -92,13 +68,7 @@ IEnumerator Pop(Transform t, float dur = 0.18f) {
 
 These pair with `game-ui-ux` (settings menu) and `input-systems` (accessibility section).
 
-## 5. Per-engine binding summary
+## 5. Godot binding summary
 
 - **Godot 4.7:** `create_tween()` + `tween_property().set_trans().set_ease()`; `GPUParticles2D/3D`
   one-shot; `Engine.time_scale` + `ignore_time_scale` timer; shake on `Camera2D.offset`.
-- **Unity 6.3 LTS:** coroutines + `SmoothDamp`/curves (or a tween package); `ParticleSystem.Play()`;
-  `Time.timeScale` + `WaitForSecondsRealtime`; shake via `CinemachineBasicMultiChannelPerlin`
-  amplitude/frequency driven by `trauma^2`, or `CinemachineImpulseSource.GenerateImpulse()` for
-  one-off hits (see `camera-systems`).
-- **Web (Phaser/Pixi/three):** tween via the engine/library tween; `this.cameras.main.shake()`
-  in Phaser; `requestAnimationFrame`-driven eases elsewhere.

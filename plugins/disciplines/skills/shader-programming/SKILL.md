@@ -22,8 +22,7 @@ built-ins and how the material is wired.
 - Reasoning about stages, spaces, interpolation and precision.
 - Porting a shader between GLSL and HLSL, or between engines.
 
-**Not this skill:** Godot shading language syntax and pipeline (`godot-shaders`), three.js
-`ShaderMaterial` vs TSL, PixiJS filters,
+**Not this skill:** Godot shading language syntax and pipeline (`godot-shaders`),
 particle systems, post-process stack settings (the engine's renderer docs),
 per-pixel cost in a profiler (`performance-optimization`).
 
@@ -44,7 +43,7 @@ per-pixel cost in a profiler (`performance-optimization`).
 ## Patterns
 
 GLSL fragment snippets for desktop `#version 330`; each compiles with `glslangValidator` under
-that header. For GLSL ES 3.00 (WebGL 2, three.js `ShaderMaterial`, PixiJS filters) add
+that header. For GLSL ES 3.00 (WebGL 2) add
 `precision highp float;` and set uniform defaults from code: ES rejects `uniform float edge =
 0.05;` with "cannot initialize this type of qualifier", while Godot's shading language accepts
 it. HLSL forms and the longer effects are in `references/effects.md`.
@@ -122,8 +121,7 @@ void main() {
 
 1. **Compile every GLSL file** with `glslangValidator path/to/effect.frag` (the stage comes from
    the suffix: `.vert`, `.frag`). Compile the ES variant too when it ships to the web: put
-   `#version 300 es` and `precision highp float;` at the top. For WGSL run
-   `naga path/to/shader.wgsl`. For Godot `.gdshader` files use the headless compile check in
+   `#version 300 es` and `precision highp float;` at the top. For Godot `.gdshader` files use the headless compile check in
    `godot-shaders`.
 2. **Check the endpoints numerically** where the effect has parameters: dissolve at `amount` 0
    shows no edge colour and at 1 discards everything; a vignette at `strength` 0 leaves the image
@@ -153,18 +151,12 @@ void main() {
   engine's multiply order rather than swapping operands by reflex.
 - **Outline clipped at the quad edge**: the sprite needs a transparent margin as wide as the
   outline, and atlas frames need UV clamping or neighbours bleed in.
-- **A GLSL `ShaderMaterial` renders nothing under three.js `WebGPURenderer`**: that renderer only
-  runs node materials (TSL) on both of its backends. Keep `WebGLRenderer` for raw GLSL or port the
-  effect to TSL.
-- **A PixiJS 8 GL filter given only a fragment shader**: `GlProgram` options need a `vertex`
-  string as well. Pass Pixi's default filter vertex shader (exported as `defaultFilterVert`) or
-  your own.
 
 ## References
 
 - `references/effects.md`: read when you need the GLSL-to-HLSL mapping table, clip-space and
   matrix-order notes for porting, the full 2D outline, vignette and colour-grading shaders,
-  per-engine notes (Godot, Unity URP, Unreal, three.js, PixiJS), or the performance checklist.
+  Godot notes, or the performance checklist.
 
 ## Related skills
 
@@ -181,14 +173,3 @@ Last verified: 2026-11-30.
   under `#version 330`, and under `#version 300 es` once uniform initializers are removed; with
   initializers the ES compile fails with "cannot initialize this type of qualifier"
   (https://github.com/KhronosGroup/glslang/releases/tag/16.6.0).
-- three.js r187 (npm 0.187.0): `WebGPURenderer` runs node materials only.
-- PixiJS 8.23.0: `Filter.from` passes `gl` to `GlProgram.from`, whose options type requires
-  `vertex` and `fragment`; `defaultFilterVert` is exported from `src/filters/index.ts`
-  (https://github.com/pixijs/pixijs/tree/v8.23.0/src/filters).
-- WebGPU in browsers (gpuweb implementation status): Chrome and Edge 113+ on Windows x64, macOS
-  and ChromeOS; Chrome 121+ on Android 12+ (ARM, Qualcomm, Intel) and 139+ for Imagination on
-  Android 16+; Chrome on Linux 144+ for Intel Gen12+ and 147+ for NVIDIA on Wayland, others
-  behind a flag; Safari 26 on macOS, iOS, iPadOS and visionOS; Firefox 141+ on Windows, 145+ on
-  macOS 26 and 147+ on all Apple Silicon macOS; Firefox on Linux and Android not yet in stable
-  (https://github.com/gpuweb/gpuweb/wiki/Implementation-Status). Keep a WebGL 2 path for a web
-  game.

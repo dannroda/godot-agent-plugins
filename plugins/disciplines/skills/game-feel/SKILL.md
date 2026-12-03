@@ -88,10 +88,6 @@ func _process(dt: float) -> void:
         rotation = 0.0
 ```
 
-Unity: drive `CinemachineBasicMultiChannelPerlin` `AmplitudeGain`/`FrequencyGain` from
-`trauma * trauma`, decaying with `Time.unscaledDeltaTime`; for one-off hits use a
-`CinemachineImpulseSource` on the hitter and a `CinemachineImpulseListener` on the camera.
-
 ### 2. Hit-stop that survives overlapping hits
 
 ```gdscript
@@ -106,17 +102,6 @@ func hit_stop(duration := 0.08, slow := 0.05) -> void:
     await get_tree().create_timer(duration, true, false, true).timeout
     if my_id == _hit_stop_id:       # a newer hit-stop owns the restore
         Engine.time_scale = 1.0
-```
-
-```csharp
-// Unity. WaitForSecondsRealtime ignores Time.timeScale; WaitForSeconds never finishes at 0.
-int _hitStopId;
-IEnumerator HitStop(float duration = 0.08f, float slow = 0.05f) {
-    int myId = ++_hitStopId;
-    Time.timeScale = slow;
-    yield return new WaitForSecondsRealtime(duration);
-    if (myId == _hitStopId) Time.timeScale = 1f;
-}
 ```
 
 ### 3. Squash, stretch and overshoot
@@ -139,15 +124,14 @@ retrigger, or two tweens fight and the node ends at the wrong scale.
   or a visual-only pivot.
 - **Random offset every frame** buzzes like static. Use noise or summed sines under a decaying
   trauma value.
-- **Hit-stop never ends**: Unity `WaitForSeconds` or a Godot timer without `ignore_time_scale`
+- **Hit-stop never ends**: a timer without `ignore_time_scale`
   does not advance at time scale 0, and barely at 0.05. Wait in real time.
 - **Overlapping hit-stops** (two hits 30 ms apart) let the first timer restore time during the
   second freeze. Only the newest call restores.
 - **Shake freezes off-centre during hit-stop** when it decays with scaled delta. Decay with real
-  time (Godot `dt / Engine.time_scale`, Unity `Time.unscaledDeltaTime`).
-- **UI and menu tweens crawl during hit-stop.** Godot `Tween.set_ignore_time_scale(true)`; Unity
-  coroutines with `Time.unscaledDeltaTime`.
-- **Time scale does not slow audio** in Godot or Unity, so a long freeze plays the impact sound
+  time (`dt / Engine.time_scale`).
+- **UI and menu tweens crawl during hit-stop.** `Tween.set_ignore_time_scale(true)`.
+- **Time scale does not slow audio** in Godot, so a long freeze plays the impact sound
   over a frozen picture. Keep stops short or lower `AudioServer.playback_speed_scale` too.
 - **Hit-stop on every frame of a held or multi-hit attack** locks the game. One per impact, and
   skip it on hits that land during an active stop.
@@ -162,9 +146,8 @@ retrigger, or two tweens fight and the node ends at the wrong scale.
 
 ## References
 
-- `references/feedback-recipes.md`: read when you need the easing cheat sheet, an eased pop for
-  Unity without a tween package, flash, knockback, number-pop and particle recipes, or the
-  per-engine binding summary (Godot, Unity, Phaser).
+- `references/feedback-recipes.md`: read when you need the easing cheat sheet, flash, knockback,
+  number-pop and particle recipes, or the Godot binding summary.
 
 ## Related skills
 
@@ -182,9 +165,6 @@ Last verified: 2026-11-30.
   ignore_time_scale)`, `Tween.set_ignore_time_scale()`, `Camera2D.ignore_rotation` (default
   `true`); `Engine.time_scale` scales `_process`/`_physics_process` delta, `Timer` and
   `SceneTreeTimer` but not audio (https://docs.godotengine.org/en/4.7/classes/class_engine.html).
-- Unity 6.3 LTS with Cinemachine 3.1 (3.1.8 is the latest release, 23 November 2026):
-  `CinemachineBasicMultiChannelPerlin`, `CinemachineImpulseSource`,
-  `CinemachineImpulseListener` (https://packages.unity.com/com.unity.cinemachine).
 - WCAG 2.2 success criterion 2.3.1, three flashes or below threshold
   (https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html).
 - Trauma-based shake follows Squirrel Eiserloh's GDC 2016 talk "Math for Game Programmers:

@@ -4,7 +4,7 @@ description: >
   Runs Godot 4.7 GDScript tests with godot --headless and a SceneTree runner that exits non-zero
   on failure, so CI can gate merges. Owns Godot tests in CI. Use for GitHub Actions jobs or a
   headless run that hangs or exits 0 despite SCRIPT ERROR lines. Not for export in CI
-  (`godot-export`), GDScript language (`godot-gdscript`) or Unity tests.
+  (`godot-export`), GDScript language (`godot-gdscript`).
 ---
 
 # Godot GDScript headless testing (4.x)
