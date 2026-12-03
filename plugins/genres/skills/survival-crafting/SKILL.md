@@ -109,7 +109,7 @@ def craft(recipe, inv, tech, station):
 
 Related: `rpg` (gear stats and loot rarity), `procedural-gen` (biomes, resource placement),
 `save-systems`, `game-ai` (creatures and raiders), `game-ui-ux` with the engine UI skill
-(inventory, crafting menu, needs HUD), `godot-tilemap` or `unity-tilemap-2d` (2D build grids).
+(inventory, crafting menu, needs HUD), `godot-tilemap` (2D build grids).
 
 ## Version notes
 

@@ -4,7 +4,7 @@ description: >
   Engine-neutral level design with Godot checks: player metrics from the real controller, key and
   ability gating with a soft-lock check, and pacing. Use when laying out a level or metroidvania
   gates, or players get lost or a key sits behind its own door. Not for generation
-  (`procedural-gen`), painting tiles (`godot-tilemap`, `unity-tilemap-2d`) or jump tuning
+  (`procedural-gen`), painting tiles (`godot-tilemap`) or jump tuning
   (`platformer`).
 ---
 
@@ -13,7 +13,7 @@ description: >
 A level is a sequence of intended experiences delivered through space. The order that works:
 measure the character, block out with primitives, check reachability and pacing, get playtest
 reports, then dress. This skill is engine-neutral with Godot 4.7 checks. Painting the grid is
-`godot-tilemap` or `unity-tilemap-2d`; generating layouts is `procedural-gen`.
+`godot-tilemap`; generating layouts is `procedural-gen`.
 
 ## When to use
 
@@ -227,7 +227,7 @@ the level must never trap them; a one-way drop into a dead end fails that call.
 
 - `platformer`: jump tuning that produces the metrics; re-measure after it changes.
 - `procedural-gen`: generated layouts that complement authored structure.
-- `godot-tilemap`, `unity-tilemap-2d`: painting the 2D grid.
+- `godot-tilemap`: painting the 2D grid.
 - `game-ai`: enemies that navigate the space; `camera-systems`: what the player can see.
 
 ## Version notes

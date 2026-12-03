@@ -142,8 +142,7 @@ algorithm. For 3D worlds, arbitrary geometry, dynamic obstacle avoidance, and
 agent radius/height, prefer the engine's baked navigation:
 
 - **Unity** — bake a `NavMeshSurface` (AI Navigation package) and drive a
-  `NavMeshAgent` (see `unity-navmesh`).
-- **Unreal** — Nav Mesh Bounds + `AIController` MoveTo (see `unreal-behavior-trees`).
+  `NavMeshAgent`.
 - **Godot** — `NavigationRegion2D/3D` + `NavigationAgent2D/3D`, querying
   `NavigationServer2D/3D` for paths. For a tile grid, the built-in `AStarGrid2D`
   already implements this file: set `region` and `cell_size`, set `diagonal_mode`

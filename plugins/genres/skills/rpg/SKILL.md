@@ -112,7 +112,7 @@ same rule everywhere; otherwise swapping gear becomes a free heal.
   equipment data shapes, or the quest state model.
 
 Related: `dialogue-systems` (conversations gated on quest state), `save-systems`,
-`godot-resources` or `unity-scriptableobjects` (content as data), `game-ai` (enemy behaviour),
+`godot-resources` (content as data), `game-ai` (enemy behaviour),
 `roguelike` Pattern 1 (energy scheduler, the base of CTB and ATB turn order), `game-ui-ux`
 (inventory and character screens).
 

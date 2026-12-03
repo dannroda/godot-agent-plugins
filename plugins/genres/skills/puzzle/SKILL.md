@@ -104,8 +104,7 @@ def resolve(board, rng):
   solvable generation and sliding-tile parity, or input locking during animation.
 
 Related: `level-design` (teaching order), `procedural-gen` (seeded generators), `save-systems`
-(progress, daily seeds), `game-feel` (match pops, chain feedback), `godot-tilemap` or
-`unity-tilemap-2d` (board rendering).
+(progress, daily seeds), `game-feel` (match pops, chain feedback), `godot-tilemap` (board rendering).
 
 ## Version notes
 

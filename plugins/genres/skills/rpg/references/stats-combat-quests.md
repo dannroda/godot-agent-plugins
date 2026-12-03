@@ -96,8 +96,8 @@ ATB ("active time battle") is a hybrid: a gauge fills by `speed`; when full, the
 ## 5. Inventory and equipment data
 
 ```python
-# Items are data, not code. Define them as resources/assets (see godot-resources /
-# unity-scriptableobjects) and reference by id.
+# Items are data, not code. Define them as resources/assets (see godot-resources)
+# and reference by id.
 item = {
     "id": "iron_sword", "name": "Iron Sword", "slot": "weapon",
     "stackable": False, "max_stack": 1,

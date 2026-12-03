@@ -4,8 +4,7 @@ description: >
   Engine-neutral procedural generation in Python with Godot and Unity mappings: seeded RNG,
   dungeon layouts, wave function collapse, noise terrain and loot tables. Use for a dungeon
   generator, WFC or Perlin terrain, or seeds that give different maps. Not for roguelike run
-  structure (`roguelike`), deckbuilders (`card-game`) or painting tiles (`godot-tilemap`,
-  `unity-tilemap-2d`).
+  structure (`roguelike`), deckbuilders (`card-game`) or painting tiles (`godot-tilemap`).
 ---
 
 # Procedural generation
@@ -23,7 +22,7 @@ This skill owns the algorithms and their validation; genre skills such as `rogue
   its own lock.
 
 **Not this skill:** run structure, permadeath and meta-progression (`roguelike`), deck and card
-pools (`card-game`), drawing tiles (`godot-tilemap`, `unity-tilemap-2d`), pathfinding over the
+pools (`card-game`), drawing tiles (`godot-tilemap`), pathfinding over the
 result (`game-ai`), hand-paced levels (`level-design`).
 
 ## Core workflow
@@ -195,7 +194,7 @@ lines.
 
 - `roguelike`, `survival-crafting`: genres that decide what to generate and when.
 - `level-design`: authored pacing that generation complements, and the key-order check.
-- `godot-tilemap`, `unity-tilemap-2d`: painting the grid; `game-ai`: pathfinding over it.
+- `godot-tilemap`: painting the grid; `game-ai`: pathfinding over it.
 - `save-systems`: storing the seed and generator version, or the generated result.
 
 ## Version notes

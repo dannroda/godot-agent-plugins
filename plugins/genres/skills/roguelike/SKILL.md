@@ -110,7 +110,7 @@ starves everyone after it: with two speed-100 actors the first acts every time.
   run and profile save split.
 
 Related: `procedural-gen` (generators, noise, loot tables), `save-systems` (atomic writes,
-versioning), `game-ai` (monster behaviour), `godot-tilemap` or `unity-tilemap-2d` (grid
+versioning), `game-ai` (monster behaviour), `godot-tilemap` (grid
 rendering), `game-feel` (impact feedback).
 
 ## Version notes

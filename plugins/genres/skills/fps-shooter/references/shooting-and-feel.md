@@ -126,5 +126,4 @@ Use cover queries, burst-fire with reload pauses, and a reaction delay so enemie
 Make the first one or two shots of an engagement miss on purpose (offset the aim point by a
 shrinking amount), and telegraph heavy attacks with a wind-up sound or flash, so the player
 learns where damage comes from instead of dying to a sudden perfect burst.
-Implement the tree/FSM with `game-ai` and the engine's navigation (`unity-navmesh`,
-`unreal-behavior-trees`, Godot navigation).
+Implement the tree/FSM with `game-ai` and the engine's navigation (Godot navigation).

@@ -4,7 +4,7 @@ description: >
   C# and .NET in Godot 4.7: partial node classes, the PascalCase lifecycle, [Export] and [Signal],
   signals as C# events, the .csproj and calling GDScript. Use for .cs scripts in Godot, porting
   GDScript to C#, a failed build, or a failed web or Android export. Not for GDScript
-  (`godot-gdscript`), Unity C# (`unity-csharp-scripting`) or export presets (`godot-export`).
+  (`godot-gdscript`), Unity C# or export presets (`godot-export`).
 ---
 
 # Godot C# / .NET (4.x)
@@ -173,7 +173,6 @@ gd.Connect("died", Callable.From(OnDied));
 - `godot-signals-groups`: signal architecture, language-neutral.
 - `godot-resources`: data resources; `[GlobalClass]` is C#'s `class_name`.
 - `godot-export`: presets and command-line exports.
-- `unity-csharp-scripting`: C# in Unity, for developers coming from there.
 
 ## Version notes
 

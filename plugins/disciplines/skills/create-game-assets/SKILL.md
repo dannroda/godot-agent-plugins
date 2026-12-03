@@ -4,7 +4,7 @@ description: >
   Plans, generates or sources, and validates consistent game art: style guides, sprites, pixel
   art, tilesets, icons and textures, with QA and licence records. Use when making or AI-generating
   game art, fixing fake transparency, or checking Steam AI disclosure. Not for engine import
-  (`godot-tilemap`, `godot-animation`, `unity-tilemap-2d`), UI layout (`game-ui-ux`) or sound
+  (`godot-tilemap`, `godot-animation`), UI layout (`game-ui-ux`) or sound
   (`audio-design`).
 ---
 
@@ -20,9 +20,7 @@ one production tool inside a controlled pipeline, never as proof that an asset i
 - Generating art with an image tool, or sourcing licensed packs, and making the result usable.
 - Auditing what was generated or licensed before release.
 
-**Not this skill:** importing into the engine (`godot-tilemap`, `unity-tilemap-2d`,
-`pixijs-rendering`, `threejs-gltf-loading`), animating the sprites (`godot-animation`,
-`unity-animation`), atlas and texture-memory budgets at runtime (`performance-optimization`).
+**Not this skill:** importing into the engine (`godot-tilemap`), animating the sprites (`godot-animation`), atlas and texture-memory budgets at runtime (`performance-optimization`).
 
 ## Core workflow
 
@@ -192,8 +190,7 @@ technical checks plus an in-engine or native-scale visual inspection.
 
 - `game-ui-ux` for layout, navigation, readability, and accessible interaction.
 - `game-feel`, `shader-programming`, and `audio-design` for presentation after the source art fits.
-- Engine import/rendering skills such as `godot-tilemap`, `unity-tilemap-2d`,
-  `pixijs-rendering`, and `threejs-gltf-loading`.
+- `godot-tilemap` and the other engine skills: importing and rendering.
 
 ## Version notes
 

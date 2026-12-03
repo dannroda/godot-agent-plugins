@@ -4,8 +4,7 @@ description: >
   Engine-neutral shader technique in GLSL with HLSL equivalents: how dissolve, outline, fresnel
   rim and post effects work, and porting GLSL to HLSL. Use when the math of an effect is the
   question, or for specks or mobile shimmer. To write a shader in one engine, its skill alone is
-  enough (`godot-shaders`, `threejs-materials-lighting`, `pixijs-rendering`). Not for particles
-  (`unreal-niagara`).
+  enough (`godot-shaders`). Not for particles.
 ---
 
 # Shader programming (cross-engine)
@@ -13,7 +12,7 @@ description: >
 Shaders run per vertex and per pixel on the GPU. The pipeline, coordinate spaces, UV tricks and
 the maths behind common effects port across engines; only the dialect and built-in names
 change. This skill owns that technique in GLSL with HLSL equivalents. Load the engine skill
-(`godot-shaders`, `threejs-materials-lighting`, `pixijs-rendering`) as well for the syntax,
+(`godot-shaders`) as well for the syntax,
 built-ins and how the material is wired.
 
 ## When to use
@@ -24,8 +23,8 @@ built-ins and how the material is wired.
 - Porting a shader between GLSL and HLSL, or between engines.
 
 **Not this skill:** Godot shading language syntax and pipeline (`godot-shaders`), three.js
-`ShaderMaterial` vs TSL (`threejs-materials-lighting`), PixiJS filters (`pixijs-rendering`),
-particle systems (`unreal-niagara`), post-process stack settings (the engine's renderer docs),
+`ShaderMaterial` vs TSL, PixiJS filters,
+particle systems, post-process stack settings (the engine's renderer docs),
 per-pixel cost in a profiler (`performance-optimization`).
 
 ## Core workflow
@@ -170,7 +169,6 @@ void main() {
 ## Related skills
 
 - `godot-shaders`: Godot shading language, built-ins, render modes and a compile check.
-- `threejs-materials-lighting`, `pixijs-rendering`: web material and filter wiring.
 - `procedural-gen`: the noise that drives dissolve and procedural textures.
 - `performance-optimization`: measuring what an effect costs per frame.
 

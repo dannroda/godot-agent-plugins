@@ -20,7 +20,7 @@ checks itself; the user decides the concept, plays the build and presses submit.
   a deadline, or getting a jam entry submitted.
 
 **Not for:** the core loop's engine code (engine skills such as `godot-2d-movement` or
-`phaser-core`, or genre skills such as `platformer`); experiments with no deadline
+or genre skills such as `platformer`); experiments with no deadline
 (`prototype-fast`); a commercial release (`steam-publish`, `itch-publish`).
 
 ## Workflow
@@ -104,7 +104,7 @@ Cut log: <hour> cut <feature> because <reason>
 Run these before submitting, on the exported build, not the editor:
 
 1. **Export from the command line** with the engine skill's export path (for example
-   `godot-export` or `unity-build-pipeline`) and confirm it exits 0.
+   `godot-export`) and confirm it exits 0.
 2. **Clean-path test.** Zip the export, unzip it into a new temporary folder outside the
    project, and launch it there (or, for a web build, serve that folder on `127.0.0.1` and load
    it in a headless browser). Missing assets and wrong working directories show up only here.
@@ -144,7 +144,7 @@ Run these before submitting, on the exported build, not the editor:
 
 ## Related skills
 
-- Engine cores (`phaser-core`, `love2d-core`, `godot-gdscript`, ...) and genre skills
+- Engine cores (`godot-gdscript`, ...) and genre skills
   (`platformer`, `roguelike`, ...) build the loop the jam scopes around.
 
 ## Version notes

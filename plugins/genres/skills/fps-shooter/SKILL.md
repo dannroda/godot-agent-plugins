@@ -4,8 +4,7 @@ description: >
   Designs first-person shooter combat in any engine: hitscan vs projectiles, time-to-kill, damage
   falloff, recoil patterns, ADS sensitivity and lag-compensated hits. Use for a Doom- or
   Counter-Strike-like, or guns that feel weak or shots that do not register. Not for the camera
-  rig (`camera-systems`), shake and hit-stop (`game-feel`) or raycast APIs (`godot-physics`,
-  `unity-physics`).
+  rig (`camera-systems`), shake and hit-stop (`game-feel`) or raycast APIs (`godot-physics`).
 ---
 
 # FPS shooter
@@ -21,8 +20,8 @@ controller body, raycasts and networking.
 - Tuning TTK, recoil, spread, falloff, fire rate or aim feel, or fixing shots that miss.
 
 **When not to use:** camera follow, orbit and look smoothing (`camera-systems`); juice
-(`game-feel`); the raycast API (`godot-physics`, `unity-physics`, `unreal-cpp-gameplay`);
-replication and prediction (engine multiplayer skill, `roblox-networking` on Roblox).
+(`game-feel`); the raycast API (`godot-physics`);
+replication and prediction (`godot-multiplayer`).
 
 ## Workflow
 
@@ -124,8 +123,7 @@ for w in weapons:
   and recoil offset code, TTK trade-offs, lag compensation, or the PvE enemy state machine.
 
 Related: `camera-systems`, `game-feel`, `input-systems` (rebinding, aim assist input),
-`game-ai` (enemy decisions), `audio-design` (weapon and hit sounds), `godot-3d-essentials`,
-`unreal-cpp-gameplay`, `unity-physics`.
+`game-ai` (enemy decisions), `audio-design` (weapon and hit sounds), `godot-3d-essentials`.
 
 ## Version notes
 

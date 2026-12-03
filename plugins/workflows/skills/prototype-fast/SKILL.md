@@ -119,5 +119,5 @@ Run these yourself before handing the prototype to the user:
 - `game-jam`: the same scope discipline under a deadline with a submission.
 - `level-design`: when the question is about a level's layout rather than a mechanic.
 - `game-feel`: juice, only after the verb is proven.
-- Engine cores (`godot-gdscript`, `phaser-core`, `love2d-core`, `unity-csharp-scripting`, ...)
+- Engine cores (`godot-gdscript`, ...)
   for the greybox itself and for the rewrite after a keep.

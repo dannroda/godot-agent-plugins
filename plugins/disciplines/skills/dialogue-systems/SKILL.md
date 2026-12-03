@@ -21,7 +21,7 @@ choices and flags are enough. Never build a new scripting language.
 - Wiring a dialogue runtime into the game loop: advance, show choices, run commands, persist.
 
 **Not this skill:** VN presentation and flow (`visual-novel`), quest logic (`rpg`), widget
-code (`godot-ui-control`, `roblox-ui`) and UI layout rules (`game-ui-ux`), persisting variables
+code (`godot-ui-control`) and UI layout rules (`game-ui-ux`), persisting variables
 across sessions (`save-systems`).
 
 ## Core workflow
@@ -192,7 +192,7 @@ Yarn Spinner 2.x.
 ## Related skills
 
 - `save-systems`: persist narrative variables and seen-flags.
-- `godot-resources`, `unity-scriptableobjects`: store dialogue as engine data.
+- `godot-resources`: store dialogue as engine data.
 - `godot-ui-control`, `game-ui-ux`: text boxes, portraits and choice buttons.
 - `visual-novel`, `rpg`: genres that compose this skill.
 

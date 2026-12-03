@@ -4,7 +4,7 @@ description: >
   Designs card games and deckbuilders in any engine: cards as data with one effect interpreter,
   deck zones, a trigger stack and seeded shuffles. Use for a Slay the Spire- or Balatro-like or a
   TCG, or cards that duplicate or streaky shuffles. Pair with the engine skill for card data and
-  hand UI (`godot-resources`, `godot-ui-control`, `unity-scriptableobjects`). Not for grid
+  hand UI (`godot-resources`, `godot-ui-control`). Not for grid
   crawlers (`roguelike`).
 ---
 
@@ -142,7 +142,7 @@ card that is being played back into the draw pile.
   triggers and keywords, targeting and fizzle rules, deckbuilder versus constructed structure,
   shuffle code and per-engine RNG calls, or cost curves.
 
-Related: `godot-resources` or `unity-scriptableobjects` (card data assets), `game-ui-ux` with
+Related: `godot-resources` (card data assets), `game-ui-ux` with
 `godot-ui-control` (hand layout, drag and targeting UI), `save-systems` (run and collection
 saves), `game-ai` (opponent choice), `game-feel` (card hover, play and hit feedback).
 

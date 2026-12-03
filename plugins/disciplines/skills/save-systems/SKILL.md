@@ -3,8 +3,8 @@ name: save-systems
 description: >
   Engine-neutral save and load with Godot and Python code: what to serialize, slots and autosave,
   atomic writes and versioned migration. Use for save/load or a continue button, or saves that
-  corrupt after a crash or break after a patch. Not for Roblox DataStores (`roblox-datastores`),
-  data assets (`godot-resources`, `unity-scriptableobjects`) or genre save screens (`rpg`,
+  corrupt after a crash or break after a patch. Not for Roblox DataStores,
+  data assets (`godot-resources`) or genre save screens (`rpg`,
   `visual-novel`).
 ---
 
@@ -21,8 +21,8 @@ versioning, slots and location. Genre skills decide what goes in it.
 - Save slots, quicksave, autosave, crash-safe writes, backups.
 - Old saves failing after a code or content change.
 
-**Not this skill:** Roblox cloud persistence (`roblox-datastores`), the data model itself
-(`godot-resources`, `unity-scriptableobjects`), rebinding data shape (`input-systems`), save
+**Not this skill:** Roblox cloud persistence, the data model itself
+(`godot-resources`), rebinding data shape (`input-systems`), save
 screens and rollback in a visual novel (`visual-novel`).
 
 ## Core workflow
@@ -218,8 +218,7 @@ Point `res://save.gd` at the game's own save script. The truncated file makes Go
 
 ## Related skills
 
-- `roblox-datastores`: cloud persistence, request limits, session locking.
-- `godot-resources`, `unity-scriptableobjects`: the data model you serialize.
+- `godot-resources`: the data model you serialize.
 - `procedural-gen`: saving the seed and generator version instead of the world.
 - `rpg`, `survival-crafting`, `visual-novel`: what each genre puts in the save.
 - `steam-publish`: the Steamworks app admin pages where Steam Cloud is configured.

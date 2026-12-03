@@ -4,7 +4,7 @@ description: >
   Designs 2D platformers in any engine: jump feel (coyote time, jump buffering, variable height,
   fall gravity, corner correction), wall jumps, hazards, checkpoints and one-way platforms. Use
   for a Mario- or Celeste-like, or a jump that feels floaty or laggy. Pair with the engine skill
-  (`godot-2d-movement`, `phaser-arcade-physics`). Not for generic input buffering
+  (`godot-2d-movement`). Not for generic input buffering
   (`input-systems`) or juice (`game-feel`).
 ---
 
@@ -12,7 +12,7 @@ description: >
 
 Owns how the jump feels and how levels are built around it. Numbers are engine-neutral, in
 tiles and seconds, so they survive a change of tile size or engine. The engine's movement skill
-supplies the body API (`godot-2d-movement`, `unity-physics`, `phaser-arcade-physics`).
+supplies the body API (`godot-2d-movement`).
 
 ## When to use
 
@@ -124,7 +124,7 @@ smoothest arc but is the hardest to reason about. Pick one; mixing two doubles t
   this frame" call inside `FixedUpdate` can miss or repeat presses. y points up, so flip the
   signs above. One-way platforms: `PlatformEffector2D`.
 - **Phaser 4 Arcade:** `body.blocked.down` or `body.onFloor()`, `Phaser.Input.Keyboard.JustDown`
-  in `update`; y points down. See `phaser-arcade-physics`.
+  in `update`; y points down.
 
 ## Gotchas
 

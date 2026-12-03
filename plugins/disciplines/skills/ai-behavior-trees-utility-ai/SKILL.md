@@ -4,7 +4,7 @@ description: >
   Engine-neutral behavior tree and utility AI code for NPCs in any language: Blackboard, reactive
   composites, decorators and response-curve scoring. Use when an enemy keeps chasing after losing
   sight, restarts its action every frame or flip-flops between choices. Not for FSMs, steering or
-  pathfinding (`game-ai`) or Unreal BT, EQS and StateTree (`unreal-behavior-trees`).
+  pathfinding (`game-ai`) or Unreal BT, EQS and StateTree.
 ---
 
 # Behavior trees and Utility AI
@@ -21,8 +21,7 @@ every BT bug lives.
 - Combine them: a BT branch that hands a graded choice (which attack, which target) to utility.
 
 **Not this skill:** choosing FSM vs BT, steering, A*, flow fields and perception belong to
-`game-ai`. Unreal's `BehaviorTree`/`Blackboard` assets, `BTTask`/`BTService`, EQS and StateTree
-belong to `unreal-behavior-trees`. The agent that physically moves (`NavMeshAgent`,
+`game-ai`. The agent that physically moves (`NavMeshAgent`,
 `NavigationAgent3D`) belongs to the engine navigation skill.
 
 ## Workflow
@@ -164,8 +163,6 @@ aborts its action; a cooldown still blocks after its branch is aborted; utility 
 ## Related skills
 
 - `game-ai`: decision-model choice, FSMs, steering, pathfinding, perception.
-- `unreal-behavior-trees`: Unreal's asset-based BT, Blackboard, EQS and StateTree.
-- `unity-navmesh`: the `NavMeshAgent` that carries out "move to" intents.
 
 ## Version notes
 

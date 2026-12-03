@@ -4,7 +4,7 @@ description: >
   Engine-neutral design rules for game HUDs and menus: anchors and containers, scaling, safe
   areas, gamepad focus, HUDs driven by events instead of polling, and accessibility minimums. Use
   for menus, health bars or inventory screens that break on ultrawide or phones. Pair with
-  `godot-ui-control` or `roblox-ui`. Not for button juice (`game-feel`) or rebinding
+  `godot-ui-control`. Not for button juice (`game-feel`) or rebinding
   (`input-systems`).
 ---
 
@@ -21,8 +21,7 @@ state; the engine UI skill supplies nodes, components and styling.
   polls game state every frame.
 - Structuring screen flow (title, game, pause, settings, confirm) as a stack.
 
-**Not this skill:** widget APIs and themes (`godot-ui-control`, `roblox-ui`, Unity UGUI or UI
-Toolkit through the Unity skills), visual juice (`game-feel`), conversation flow and choice
+**Not this skill:** widget APIs and themes (`godot-ui-control`), visual juice (`game-feel`), conversation flow and choice
 logic (`dialogue-systems`), rebinding screens' input logic (`input-systems`), UI art and icons
 (`create-game-assets`).
 
@@ -164,7 +163,7 @@ func _on_health_changed(current: int, max_health: int) -> void:
 
 ## Related skills
 
-- `godot-ui-control`, `roblox-ui`: engine widgets, themes and styling; load alongside this one.
+- `godot-ui-control`: engine widgets, themes and styling; load alongside this one.
 - `game-feel`: button pops, transitions and HUD juice on top of this layout.
 - `dialogue-systems`: conversation and choice logic inside this UI shell.
 - `input-systems`: device switching and rebinding screens.

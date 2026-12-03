@@ -103,8 +103,7 @@ others, so the counter feels learnable rather than random.
   economy details, lives and wave pacing.
 - `scripts/td_curve_check.py --help`: spec format and the pressure model's limits.
 
-Related: `game-ai` (A*, flow fields), `level-design` (map layouts), `godot-tilemap` or
-`unity-tilemap-2d` (grid maps), `godot-resources` or `unity-scriptableobjects` (tower and
+Related: `game-ai` (A*, flow fields), `level-design` (map layouts), `godot-tilemap` (grid maps), `godot-resources` (tower and
 wave data), `game-ui-ux` (build menu, wave preview, HUD), `game-feel` and `audio-design`.
 
 ## Version notes

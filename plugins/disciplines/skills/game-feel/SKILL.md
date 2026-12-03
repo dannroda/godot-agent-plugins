@@ -23,7 +23,7 @@ gameplay logic.
 **Not this skill:** jump controller math (`platformer`), generic input buffering and rebinding
 (`input-systems`), camera follow, deadzones and look-ahead (`camera-systems`, which exposes the
 offset this skill writes), mixing and ducking (`audio-design`), shader dissolves
-(`shader-programming`), tween and particle node APIs (`godot-animation`, `unity-animation`).
+(`shader-programming`), tween and particle node APIs (`godot-animation`).
 
 ## Workflow
 
@@ -169,7 +169,7 @@ retrigger, or two tweens fight and the node ends at the wrong scale.
 ## Related skills
 
 - `camera-systems`: owns follow and framing; this skill only writes the shake offset.
-- `godot-animation`, `unity-animation`: the tween, AnimationPlayer and particle APIs.
+- `godot-animation`: the tween, AnimationPlayer and particle APIs.
 - `audio-design`: the sound layer of each feedback bundle.
 - `physics-tuning`: knockback forces and a stable timestep.
 - `platformer`: jump feel controls that juice sits on top of.

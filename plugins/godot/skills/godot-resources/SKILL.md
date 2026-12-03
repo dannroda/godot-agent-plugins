@@ -153,7 +153,6 @@ func _initialize() -> void:
 - `godot-nodes-scenes` for instancing scenes vs sharing resource data, and the checker.
 - `save-systems` for persisting runtime progress (separate from static data).
 - `godot-gdscript-headless-testing` to keep data tests in CI.
-- `unity-scriptableobjects` for the equivalent Unity pattern.
 
 ## Version notes
 

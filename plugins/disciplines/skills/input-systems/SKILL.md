@@ -4,7 +4,7 @@ description: >
   Engine-neutral input architecture with Godot InputMap code: named actions, stick deadzones,
   buffered presses and rebinding with conflict checks. Use for controller support or a rebind
   menu, or a drifting stick, WASD on AZERTY, or a dropped press. Not for coyote time
-  (`platformer`) or Unity and Unreal input assets (`unity-input-system`, `unreal-enhanced-input`).
+  (`platformer`) or Unity and Unreal input assets.
 ---
 
 # Input systems
@@ -12,8 +12,7 @@ description: >
 Gameplay reads named **actions** (`jump`, `attack`, `move`); bindings from keys, buttons and
 touch to those actions are data. Rebinding, multi-device support and most input accessibility
 fall out of that one indirection. This skill is the engine-neutral architecture with Godot 4.7
-code. For the engine's own input assets use `unity-input-system` or `unreal-enhanced-input`;
-Godot's `InputMap` is covered here.
+code; Godot's `InputMap` is covered here.
 
 ## When to use
 
@@ -246,7 +245,6 @@ share a key; list such pairs instead of deleting the check.
 ## Related skills
 
 - `platformer`: coyote time, jump buffering, variable jump height and jump feel.
-- `unity-input-system`, `unreal-enhanced-input`: engine input assets and APIs.
 - `save-systems`: persisting bindings and input settings.
 - `game-ui-ux`: menu focus and navigation; `camera-systems`: look sensitivity and invert.
 

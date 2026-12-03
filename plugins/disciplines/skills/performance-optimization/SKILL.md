@@ -3,8 +3,8 @@ name: performance-optimization
 description: >
   Finds and fixes game frame-rate problems by measurement in Godot, Unity, Unreal or Roblox: CPU-
   vs GPU-bound, then the biggest fix (draw calls, pooling, GC spikes). Use for low FPS, stutter, a
-  first-use hitch, or requests to optimize or profile. Not for build size (`unity-build-size`),
-  physics jitter (`physics-tuning`) or network lag (`roblox-networking`, `godot-multiplayer`).
+  first-use hitch, or requests to optimize or profile. Not for build size,
+  physics jitter (`physics-tuning`) or network lag (`godot-multiplayer`).
 ---
 
 # Performance optimization
@@ -20,8 +20,7 @@ fixes that recur; each engine's profiler is listed below and in the reference.
 - Hitches: first-time effects, loading mid-game, periodic GC pauses, big fights.
 - Choosing what to optimize, setting budgets, or adding a performance check to CI.
 
-**Not this skill:** physics stability (`physics-tuning`), install or download size
-(`unity-build-size`), network latency (`roblox-networking`, `godot-multiplayer`), shader maths
+**Not this skill:** physics stability (`physics-tuning`), install or download size, network latency (`godot-multiplayer`), shader maths
 (`shader-programming`).
 
 ## Core workflow
@@ -75,9 +74,7 @@ Roblox        : MicroProfiler (Ctrl+F6 in Studio and the desktop client; mobile 
 
 **Roblox:** profile on a mid-range phone, because a capped desktop hides the problem. With
 Studio Assistant, Roblox's built-in `rbx-perf-profiling` (reads MicroProfiler captures) and
-`rbx-scene-analysis` (rendering cost, memory, leaked instances) give real data; use
-`roblox-studio-workflow` to run checks in Studio, `roblox-physics` for assembly and simulation
-cost, and `roblox-networking` when "lag" means network delay rather than frame time.
+`rbx-scene-analysis` (rendering cost, memory, leaked instances) give real data.
 
 ### 3. Headless CPU frame-time check (Godot)
 
@@ -194,7 +191,7 @@ void Update() {
 
 - `physics-tuning`: fixed-step cost, sleeping bodies, broadphase layers.
 - `shader-programming`: per-pixel cost of an effect; `godot-shaders` for Godot shader compiles.
-- `godot-export`, `unity-build-pipeline`, `unreal-packaging`: building the release build you
+- `godot-export`: building the release build you
   should profile.
 - `procedural-gen`, `game-ai`: common CPU hotspots (generation, pathfinding) to defer or slice.
 
