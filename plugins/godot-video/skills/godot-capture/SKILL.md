@@ -1,6 +1,6 @@
 ---
 name: "godot-capture"
-description: "Use when recording footage from a Godot 4 game for any video: Movie Maker (--write-movie), recording a person's play and replaying it at 1080p, a scripted input driver, setting resolution without editing the project, capture with no display, and ffmpeg recipes to trim, join, add music and export. Used by godot-trailer, godot-gdd and godot-gamedev."
+description: "Use when recording footage from a Godot 4 game for any video: Movie Maker (--write-movie), recording a person's play and replaying it at 1080p, a scripted input driver, setting resolution without editing the project, capture with no display, and ffmpeg recipes to trim, join, add music and export. Used by `godot-trailer`, `godot-gdd` and `godot-gamedev`."
 ---
 
 # Godot capture

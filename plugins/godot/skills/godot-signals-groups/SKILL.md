@@ -4,7 +4,8 @@ description: >
   Godot 4.7 signals and node groups: typed signals, connect() with Callables, one-shot and
   deferred connections, event-bus autoloads and call_group broadcasts. Use when nodes must talk
   without hard references, a handler fires twice or never, or the log says "already connected".
-  Not for GDScript syntax (`godot-gdscript`) or autoload setup (`godot-nodes-scenes`).
+  Not for GDScript syntax (`godot-gdscript`), autoload setup (`godot-nodes-scenes`), or
+  system-wide architecture/EventBus design (`godot-communication`).
 ---
 
 # Godot Signals & Groups (4.x)
@@ -46,9 +47,9 @@ autoload registration → `godot-nodes-scenes`.
 6. **For cross-scene events, put signals on an autoload** (event bus, see the reference).
 7. **Check before you finish.**
    - If you edited `.tscn` connections, run the `godot-nodes-scenes` skill's
-     `scripts/check_godot_project.py <project-dir>`; it reports `[connection]` entries
-     whose `from`/`to` node does not exist. It does not check method names, and Godot does
-     not report a missing one either (see Gotchas).
+     `scripts/check_godot_project.py <project-dir>` for missing `from`/`to` nodes, and
+     the `godot-strict-checks` skill's `scripts/check_scenes.gd` to catch `[connection]`
+     entries pointing to missing or renamed methods/signals.
    - Prove the wiring at runtime with a headless test (Pattern 4), or smoke-run the scene
      and grep the log:
 
@@ -120,7 +121,7 @@ func alert_all_enemies(where: Vector2) -> void:
 extends SceneTree
 
 func _initialize() -> void:
-    var level: Node = load("res://level.tscn").instantiate()
+    var level: Node = (load("res://level.tscn") as PackedScene).instantiate()
     root.add_child(level)                          # parent _ready() connects the coins
     await process_frame
     var coin: Node = get_first_node_in_group("coins")
@@ -157,9 +158,9 @@ state it should change.
   name share membership; namespace names if that matters.
 - **`call_group` silently ignores nodes lacking the method**, so a typo fails quietly.
   Prefer a typed signal when the contract matters.
-- **A `[connection]` to a method that doesn't exist fails silently**: the scene loads, the
-  connection is made and emitting prints no error, so neither the checker nor a smoke run
-  sees it. Check each `method=` against a `func` in the `to` node's script, or assert in a
+- **A `[connection]` to a method that doesn't exist fails silently in-game**: the scene
+  logs an error when loaded or emitted and the handler does nothing. Check `.tscn` scenes
+  automatically with `godot-strict-checks`'s `scripts/check_scenes.gd`, or assert in a
   headless test that no node in the instanced scene has a dead incoming connection: for
   each `n` in `[scene] + scene.find_children("*", "", true, false)`, count every `c` in
   `n.get_incoming_connections()` where `not c.callable.is_valid()`.

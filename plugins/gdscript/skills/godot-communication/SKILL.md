@@ -1,6 +1,6 @@
 ---
 name: "godot-communication"
-description: "Use for how Godot 4 systems talk and live globally: signal design, await/signal lifetimes, deferred calls, EventBus (namespaces, event objects, relays), observable Resources, autoloads and services, init order and races, scene-change timing, dependency injection and service locators, notifications, groups. Triggers: signal, connect, await, call_deferred, EventBus, autoload, singleton, GameManager, service, _notification, race condition, get_parent."
+description: "Use for how Godot 4 systems talk and live globally: signal design, await/signal lifetimes, deferred calls, EventBus (namespaces, event objects, relays), observable Resources, autoloads and services, init order and races, scene-change timing, dependency injection and service locators, notifications, groups. Triggers: signal, connect, await, call_deferred, EventBus, autoload, singleton, GameManager, service, _notification, race condition, get_parent. For basic signal/group syntax see `godot-signals-groups`; for gameplay patterns see `godot-patterns`."
 ---
 
 # Godot 4 Communication & Global Systems
@@ -89,7 +89,7 @@ signal level_completed(source: Node, reason: StringName)
 @warning_ignore_restore("unused_signal")
 ```
 
-`@warning_ignore_start/restore` works in 4.7 (verify the minimum version). On older versions, put `@warning_ignore("unused_signal")` on each signal.
+`@warning_ignore_start/restore` works since Godot 4.2. On older versions, put `@warning_ignore("unused_signal")` on each signal.
 
 Rules:
 - Emit from the system that knows the fact; listen wherever needed.

@@ -4,7 +4,7 @@ description: >
   Godot 4.7 audio APIs: AudioStreamPlayer 2D and 3D, the bus layout, AudioServer volume and mute,
   polyphony, looping imports and playback position for beat sync. Use when wiring SFX, music or
   volume sliders in Godot, or a sound is silent, cut off, does not loop or ignores its bus. Not
-  for engine-neutral mixing, ducking or adaptive music (`audio-design`).
+  for Godot 4 mixing, ducking or adaptive music (`audio-design`).
 ---
 
 # Godot Audio (4.x)
@@ -64,7 +64,9 @@ func set_bus_volume(bus_name: StringName, value_0_to_1: float) -> void:
         return
     AudioServer.set_bus_mute(bus, value_0_to_1 <= 0.0)   # mute at 0 instead of -inf dB
     if value_0_to_1 > 0.0:
-        AudioServer.set_bus_volume_linear(bus, value_0_to_1)
+        # Squaring maps linear slider position to a perceptual loudness curve (see audio-design).
+        var gain := value_0_to_1 * value_0_to_1
+        AudioServer.set_bus_volume_linear(bus, gain)
 ```
 
 ### 3. Crossfade between two music players

@@ -50,7 +50,7 @@ In Claude Code, as plugins:
 
 Or from a terminal: `claude plugin marketplace add dannroda/godot-agent-plugins`, then `claude plugin install gdscript@godot-agent`.
 
-In Google Antigravity, `agy plugin install` takes the same plugin folders and converts them as it installs them; no separate version is kept for it. Clone the repo, install the plugins you want, then restart Antigravity:
+In Google Antigravity, each plugin includes `.antigravity-plugin/plugin.json` and installs natively with `agy plugin install`. Clone the repo, install the plugins you want, then restart Antigravity:
 
 ```
 git clone https://github.com/dannroda/godot-agent-plugins
@@ -64,6 +64,16 @@ agy plugin install godot-agent-plugins/plugins/godot
 agy plugin install godot-agent-plugins/plugins/disciplines
 agy plugin install godot-agent-plugins/plugins/genres
 agy plugin install godot-agent-plugins/plugins/workflows
+```
+
+Or register the `plugins/` folder once in `~/.gemini/config/plugins.json` (global) or `.agents/plugins.json` (per project) to load all 10 plugins directly from the cloned repo:
+
+```json
+{
+  "entries": [
+    { "path": "/path/to/godot-agent-plugins/plugins" }
+  ]
+}
 ```
 
 ## Sources

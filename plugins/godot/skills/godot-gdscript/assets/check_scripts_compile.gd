@@ -12,7 +12,7 @@ extends SceneTree
 
 
 func _initialize() -> void:
-	var own_path: String = get_script().resource_path
+	var own_path: String = (get_script() as Script).resource_path
 	var broken := 0
 	var total := 0
 	for path in gd_files("res://"):
@@ -35,6 +35,7 @@ func gd_files(dir: String) -> PackedStringArray:
 		if file.get_extension() == "gd":
 			out.append(dir.path_join(file))
 	for sub in DirAccess.get_directories_at(dir):
-		if not sub.begins_with("."):  # skips .godot/ and other hidden folders
-			out.append_array(gd_files(dir.path_join(sub)))
+		if sub.begins_with(".") or (dir == "res://" and sub == "addons"):
+			continue
+		out.append_array(gd_files(dir.path_join(sub)))
 	return out

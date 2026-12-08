@@ -1,6 +1,6 @@
 ---
 name: "gdextension-build"
-description: "Use when building or shipping a Godot 4 C++ GDExtension: SCons and CMake commands and options (target, platform, arch, api_version, build_profile, debug_symbols, use_hot_reload), build times, cross-compiling for Windows with MinGW and for Android with the NDK, checking the .gdextension file against the libraries on disk, exporting a game that uses the extension, packaging it as an addon, and CI. Writing the extension is in gdextension-cpp."
+description: "Use when building or shipping a Godot 4 C++ GDExtension: SCons and CMake commands and options (target, platform, arch, api_version, build_profile, debug_symbols, use_hot_reload), build times, cross-compiling for Windows with MinGW and for Android with the NDK, checking the .gdextension file against the libraries on disk, exporting a game that uses the extension, packaging it as an addon, and CI. Writing the extension is in `gdextension-cpp`."
 ---
 
 # Build and ship a GDExtension

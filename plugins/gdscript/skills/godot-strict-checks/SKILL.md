@@ -1,6 +1,6 @@
 ---
 name: "godot-strict-checks"
-description: "Use when setting up or running checks that make the Godot 4 GDScript parser reject sloppy or made-up code: warning levels raised to errors (untyped declarations, unsafe method and property access, unused variables), checking every script headlessly with --check-only, signal connections in scenes to methods or signals that don't exist, a CI step, adopting strict warnings in an existing project, and @warning_ignore with a reason. Run it after an agent writes or edits GDScript."
+description: "Use when setting up or running checks that make the Godot 4 GDScript parser reject sloppy or made-up code: warning levels raised to errors (untyped declarations, unsafe method and property access, unused variables), checking every script headlessly with autoloads loaded, signal connections in scenes to methods or signals that don't exist, a CI step, adopting strict warnings in an existing project, and @warning_ignore with a reason. Run it after an agent writes or edits GDScript. Pair with `godot-deslop` for non-parser noise and `godot-gdscript-headless-testing` for runtime behavior tests."
 ---
 
 # Strict GDScript checks

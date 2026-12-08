@@ -1,30 +1,28 @@
 ---
 name: shader-programming
 description: >
-  Engine-neutral shader technique in GLSL with HLSL equivalents: how dissolve, outline, fresnel
-  rim and post effects work, and porting GLSL to HLSL. Use when the math of an effect is the
-  question, or for specks or mobile shimmer. To write a shader in one engine, its skill alone is
-  enough (`godot-shaders`). Not for particles.
+  Godot 4 shader effect maths and recipes in .gdshader: how dissolve, outline, fresnel
+  rim, scrolling UVs and post effects work. Use when the math of an effect is the
+  question, or for specks or mobile shimmer. For Godot shader syntax/pipeline see `godot-shaders`,
+  and for advanced Godot 4.6+ techniques see `godot-shader-techniques`. Not for particles.
 ---
 
-# Shader programming (cross-engine)
+# Shader programming (effect math)
 
-Shaders run per vertex and per pixel on the GPU. The pipeline, coordinate spaces, UV tricks and
-the maths behind common effects port across engines; only the dialect and built-in names
-change. This skill owns that technique in GLSL with HLSL equivalents. Load the engine skill
-(`godot-shaders`) as well for the syntax,
-built-ins and how the material is wired.
+Shaders run per vertex and per pixel on the GPU. This skill owns the math behind common 2D and
+3D effects (tint, scroll, dissolve, outline, rim, vignette, grading) in Godot 4 `.gdshader`.
+Load `godot-shaders` for shading-language syntax, built-ins, and `ShaderMaterial` wiring, or
+`godot-shader-techniques` for advanced lighting, SDFs, and ray marching.
 
 ## When to use
 
 - Designing or debugging an effect's maths: tint, scroll, dissolve, outline, rim, vignette,
   grading.
 - Reasoning about stages, spaces, interpolation and precision.
-- Porting a shader between GLSL and HLSL, or between engines.
 
 **Not this skill:** Godot shading language syntax and pipeline (`godot-shaders`),
-particle systems, post-process stack settings (the engine's renderer docs),
-per-pixel cost in a profiler (`performance-optimization`).
+advanced Godot 4.6+ lighting/SDF/ray-marching (`godot-shader-techniques`),
+particle systems, per-pixel cost in a profiler (`performance-optimization`).
 
 ## Core workflow
 
@@ -42,59 +40,52 @@ per-pixel cost in a profiler (`performance-optimization`).
 
 ## Patterns
 
-GLSL fragment snippets for desktop `#version 330`; each compiles with `glslangValidator` under
-that header. For GLSL ES 3.00 (WebGL 2) add
-`precision highp float;` and set uniform defaults from code: ES rejects `uniform float edge =
-0.05;` with "cannot initialize this type of qualifier", while Godot's shading language accepts
-it. HLSL forms and the longer effects are in `references/effects.md`.
+Godot 4 `.gdshader` snippets (`canvas_item` for 2D, `spatial` for 3D). Longer effects (2D outline,
+vignette, color grading) are in `references/effects.md`.
 
 ### 1. Sample, tint, combine
 
-```glsl
-uniform sampler2D tex;
-uniform vec4 tint;          // multiply tints without clipping; (1,1,1,1) is unchanged
-in vec2 uv;
-out vec4 frag;
-void main() {
-    vec4 c = texture(tex, uv);   // HLSL: tex.Sample(samp, uv)
-    frag = c * tint;
+```gdshader
+shader_type canvas_item;
+uniform vec4 tint : source_color = vec4(1.0);  // multiply tints without clipping; (1,1,1,1) is unchanged
+
+void fragment() {
+    vec4 c = texture(TEXTURE, UV);
+    COLOR = c * tint;
 }
 ```
 
 ### 2. Scrolling UVs, frame-rate independent
 
-```glsl
-uniform sampler2D tex;
-uniform float time;          // seconds since start, supplied by the engine
-uniform vec2 scroll_speed;   // UV units per second
-in vec2 uv;
-out vec4 frag;
-void main() {
-    vec2 scrolled = fract(uv + scroll_speed * time);  // HLSL: frac(...)
-    frag = texture(tex, scrolled);
+```gdshader
+shader_type canvas_item;
+uniform vec2 scroll_speed = vec2(0.2, 0.0);  // UV units per second
+
+void fragment() {
+    vec2 scrolled = fract(UV + scroll_speed * TIME);
+    COLOR = texture(TEXTURE, scrolled);
 }
-// Drive with an absolute time uniform, not a per-frame accumulator. With mipmaps, fract()
-// leaves a thin seam where the UV jumps from 1 to 0; prefer a repeat sampler and drop fract().
+// Drive with TIME, not a per-frame accumulator. With mipmaps, fract() leaves a thin seam
+// where the UV jumps from 1 to 0; prefer repeat_enable on the texture/sampler and drop fract().
 ```
 
 ### 3. Dissolve with a glowing edge
 
-```glsl
+```gdshader
+shader_type canvas_item;
 // Hide pixels where noise < threshold; tint a thin band at the boundary.
-uniform sampler2D tex;
-uniform sampler2D noise_tex;     // grayscale noise, 0..1
-uniform float amount;            // 0 = fully visible, 1 = fully dissolved
-uniform float edge = 0.05;       // width of the glowing edge band
-uniform vec4 edge_color;
-in vec2 uv;
-out vec4 frag;
-void main() {
-    vec4 c = texture(tex, uv);
-    float n = texture(noise_tex, uv).r;
+uniform sampler2D noise_tex;                     // grayscale noise, 0..1
+uniform float amount : hint_range(0.0, 1.0) = 0.0;
+uniform float edge = 0.05;                       // width of the glowing edge band
+uniform vec4 edge_color : source_color = vec4(1.0, 0.4, 0.1, 1.0);
+
+void fragment() {
+    vec4 c = texture(TEXTURE, UV);
+    float n = texture(noise_tex, UV).r;
     float cut = amount * (1.0 + edge) - edge;  // edge band starts below 0 -> none at amount 0
     if (n <= cut) discard;                     // cut away dissolved pixels (all of them at 1)
     float e = smoothstep(cut, cut + edge, n);  // 0 at the edge -> 1 inside; keep edge > 0
-    frag = mix(edge_color, c, e);              // HLSL: lerp(edge_color, c, e)
+    COLOR = mix(edge_color, c, e);
 }
 // WRONG: thresholding at `amount` directly — at amount 0 every pixel with
 // n < edge is still tinted, so the "fully visible" sprite shows glowing specks.
@@ -102,18 +93,15 @@ void main() {
 
 ### 4. Fresnel rim light
 
-```glsl
-in vec3 world_normal;        // world space, interpolated from the vertex stage
-in vec3 view_dir;            // surface -> camera, world space
+```gdshader
+shader_type spatial;
 uniform float power = 3.0;
-uniform vec3 rim_color;
-out vec4 frag;
-void main() {
-    // Interpolation does not preserve unit length, even with normalized vertex outputs.
-    vec3 normal = normalize(world_normal);
-    vec3 view = normalize(view_dir);
-    float f = pow(1.0 - clamp(dot(normal, view), 0.0, 1.0), power);
-    frag = vec4(rim_color * f, 1.0);   // add to lighting; f peaks at the silhouette
+uniform vec3 rim_color : source_color = vec3(0.4, 0.8, 1.0);
+
+void fragment() {
+    // NORMAL and VIEW are already in view space in Godot spatial shaders; normalize after interpolation.
+    float f = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), power);
+    EMISSION = rim_color * f;   // f peaks at the silhouette
 }
 ```
 
@@ -146,17 +134,13 @@ void main() {
   blending where the effect allows it.
 - **Precision on mobile.** `mediump` time or large UVs shimmer and step. Use `highp` for
   coordinates and time, and wrap time in the engine before it grows large.
-- **GLSL is not HLSL.** `mix`/`lerp`, `fract`/`frac`, `texture()`/`.Sample()`, `vec2`/`float2`,
-  `M * v`/`mul(M, v)`, and `mod` vs `fmod`, which differ for negative numbers. Keep the source
-  engine's multiply order rather than swapping operands by reflex.
 - **Outline clipped at the quad edge**: the sprite needs a transparent margin as wide as the
   outline, and atlas frames need UV clamping or neighbours bleed in.
 
 ## References
 
-- `references/effects.md`: read when you need the GLSL-to-HLSL mapping table, clip-space and
-  matrix-order notes for porting, the full 2D outline, vignette and colour-grading shaders,
-  Godot notes, or the performance checklist.
+- `references/effects.md`: read when you need the full 2D outline, vignette and colour-grading
+  `.gdshader` recipes, Godot notes, or the performance checklist.
 
 ## Related skills
 
@@ -169,7 +153,8 @@ void main() {
 
 Last verified: 2026-11-30.
 
-- All seven GLSL blocks in this skill and its reference compile with glslangValidator 16.6.0
+- Snippets use Godot 4 `.gdshader` (`canvas_item` and `spatial` built-ins); see `godot-shaders`
+  for headless compile checks.
   under `#version 330`, and under `#version 300 es` once uniform initializers are removed; with
   initializers the ES compile fails with "cannot initialize this type of qualifier"
   (https://github.com/KhronosGroup/glslang/releases/tag/16.6.0).

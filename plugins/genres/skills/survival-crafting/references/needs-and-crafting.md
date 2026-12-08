@@ -1,6 +1,6 @@
 # Survival needs, crafting trees, and building (depth)
 
-Detail behind `SKILL.md`. Engine-neutral pseudocode. Numbers are starting points to tune.
+Detail behind `SKILL.md` in GDScript. Numbers are starting points to tune.
 
 Contents:
 1. Needs model
@@ -24,10 +24,10 @@ thresholds. Keep consequences **graded** (warn → attrition) so players have ti
 | Stamina | sprint/work | can't sprint/attack at 0 | rest |
 | Health | need failure, damage | death at 0 | safe + fed regen, healing items |
 
-```python
+```gdscript
 # Rates as fraction of max per real second (tune so a day cycle has meaningful pressure).
-HUNGER_RATE = 0.6 / 60     # ~empty in ~100 s of neglect at this scale (illustrative)
-THIRST_RATE = 1.0 / 60     # thirst should bite before hunger
+const HUNGER_RATE := 0.6 / 60.0    # ~empty in ~100 s of neglect at this scale (illustrative)
+const THIRST_RATE := 1.0 / 60.0    # thirst should bite before hunger
 ```
 
 Design notes:
@@ -41,13 +41,18 @@ Design notes:
 Model progression as a directed acyclic graph of **tech nodes**; recipes unlock when their
 prerequisite tech is researched/built. This turns crafting into long-term goals, not a flat list.
 
-```python
-tech = {
-    "basic_tools":   {"requires": [],               "unlocks": ["stone_axe", "stone_pick"]},
-    "workbench":     {"requires": ["basic_tools"],  "unlocks": ["workbench_recipes"]},
-    "metalworking":  {"requires": ["workbench"],     "unlocks": ["furnace", "iron_tools"]},
+```gdscript
+var tech := {
+    &"basic_tools":  { "requires": [],                "unlocks": [&"stone_axe", &"stone_pick"] },
+    &"workbench":    { "requires": [&"basic_tools"],  "unlocks": [&"workbench_recipes"] },
+    &"metalworking": { "requires": [&"workbench"],    "unlocks": [&"furnace", &"iron_tools"] },
 }
-def can_unlock(node, owned): return all(r in owned for r in tech[node]["requires"])
+
+func can_unlock(node: StringName, owned: Dictionary) -> bool:
+    for req: StringName in tech[node]["requires"]:
+        if not owned.has(req):
+            return false
+    return true
 ```
 
 Gate stations behind tech (workbench → furnace → forge) and recipes behind stations, so the
@@ -56,12 +61,12 @@ resource tier (stone → iron → advanced), closing the gather→craft→reach 
 
 ## 3. Recipe data and multi-step chains
 
-```python
+```gdscript
 # Intermediate products make crafting feel like progression, not a vending machine.
-recipes = {
-    "plank":     {"inputs": {"log": 1},                 "output": ("plank", 2), "station": None},
-    "nails":     {"inputs": {"iron_ingot": 1},          "output": ("nails", 4), "station": "forge"},
-    "wall":      {"inputs": {"plank": 4, "nails": 2},   "output": ("wall", 1),  "station": "workbench"},
+var recipes := {
+    &"plank": { "inputs": { &"log": 1 },                 "output": [&"plank", 2], "station": &"" },
+    &"nails": { "inputs": { &"iron_ingot": 1 },          "output": [&"nails", 4], "station": &"forge" },
+    &"wall":  { "inputs": { &"plank": 4, &"nails": 2 },  "output": [&"wall", 1],  "station": &"workbench" },
 }
 # Refining (log -> plank, ore -> ingot) before assembly (plank+nails -> wall) adds depth
 # without more raw resource types.
@@ -86,12 +91,17 @@ recipes = {
   defense (walls/traps) against the threat cycle. Storage relieves the inventory cap so the
   player gathers in bulk, then returns — a deliberate logistics loop.
 
-```python
-def place(structure, pos, world, inv):
-    if not world.is_valid_placement(structure, pos): return notify("Can't build here")
-    if not inv.has(structure.cost): return notify("Missing materials")
-    inv.consume(structure.cost)
-    world.add_structure(structure, pos)     # now functions as storage/station/defense
+```gdscript
+func place_structure(structure: Dictionary, pos: Vector2i, world: Object, inv: Object) -> bool:
+    if not bool(world.call("is_valid_placement", structure, pos)):
+        notify("Can't build here")
+        return false
+    if not bool(inv.call("has_items", structure["cost"])):
+        notify("Missing materials")
+        return false
+    inv.call("consume", structure["cost"])
+    world.call("add_structure", structure, pos)  # now functions as storage/station/defense
+    return true
 ```
 
 ## 6. Threat escalation

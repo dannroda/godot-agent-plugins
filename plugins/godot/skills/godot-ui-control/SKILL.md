@@ -124,7 +124,7 @@ func _initialize() -> void:
         var vp := SubViewport.new()
         vp.size = size
         root.add_child(vp)
-        var ui: Control = load("res://ui/main_menu.tscn").instantiate()
+        var ui: Control = (load("res://ui/main_menu.tscn") as PackedScene).instantiate() as Control
         vp.add_child(ui)
         await process_frame
         await process_frame                      # containers re-sort a frame later

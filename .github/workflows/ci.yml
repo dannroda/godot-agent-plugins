@@ -19,6 +19,42 @@ jobs:
           for plugin in plugins/*/; do
             claude plugin validate --strict "$plugin"
           done
+      - name: Check plugin manifests are in sync
+        run: |
+          python3 -c '
+          import glob, json, os, sys
+
+          mp = json.load(open(".claude-plugin/marketplace.json", encoding="utf-8"))
+          mp_map = {p["name"]: p for p in mp["plugins"]}
+          plugin_dirs = sorted(glob.glob("plugins/*/"))
+          dir_names = {os.path.basename(d.rstrip("/")) for d in plugin_dirs}
+          errors = []
+
+          if set(mp_map) != dir_names:
+              errors.append(f"marketplace plugins {sorted(mp_map)} != dirs {sorted(dir_names)}")
+
+          for pd in plugin_dirs:
+              name = os.path.basename(pd.rstrip("/"))
+              cp_path = os.path.join(pd, ".claude-plugin", "plugin.json")
+              ap_path = os.path.join(pd, ".antigravity-plugin", "plugin.json")
+              if not os.path.exists(cp_path) or not os.path.exists(ap_path):
+                  errors.append(f"{name}: missing .claude-plugin/plugin.json or .antigravity-plugin/plugin.json")
+                  continue
+              cp = json.load(open(cp_path, encoding="utf-8"))
+              ap = json.load(open(ap_path, encoding="utf-8"))
+              if cp != ap:
+                  errors.append(f"{name}: .claude-plugin/plugin.json != .antigravity-plugin/plugin.json")
+              if name in mp_map:
+                  m = mp_map[name]
+                  for k in ("version", "description", "keywords"):
+                      if m.get(k) != cp.get(k):
+                          errors.append(f"{name}.{k}: marketplace != plugin.json")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"OK: {len(plugin_dirs)} plugins in sync")
+          '
       - name: No local paths in the skills
         run: "! grep -rnE '/home/|/Users/|[A-Z]:\\\\' plugins"
       - name: Install ffmpeg and Godot

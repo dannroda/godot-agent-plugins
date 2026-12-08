@@ -1,7 +1,7 @@
 ---
 name: tower-defense
 description: >
-  Designs tower defense games in any engine: lane and maze pathing, wave pacing, targeting
+  Designs tower defense games in Godot 4 (GDScript): lane and maze pathing, wave pacing, targeting
   priorities, armoured and flying counters, and the gold economy, with a wave-curve checker. Use
   for a Bloons- or Kingdom Rush-like, or late waves that are impossible or trivial or a dominant
   tower. Not for pathfinding (`game-ai`) or survival base building (`survival-crafting`).
@@ -65,13 +65,21 @@ needs (`survival-crafting`); the A* or flow-field code itself (`game-ai`).
 
 ## Pattern 1: wave data
 
-```python
+```gdscript
 # A wave is data: groups spawn in order, each with its own spacing.
-WAVES = [
-    {"groups": [{"type": "grunt", "count": 10, "spacing": 0.6},
-                {"type": "runner", "count": 6, "spacing": 0.3}], "clear_bonus": 30},
-    {"groups": [{"type": "armored", "count": 4, "spacing": 1.2}], "clear_bonus": 35,
-     "preview": "armored"},                     # shown one wave ahead in the UI
+const WAVES := [
+    {
+        "groups": [
+            { "type": &"grunt", "count": 10, "spacing": 0.6 },
+            { "type": &"runner", "count": 6, "spacing": 0.3 },
+        ],
+        "clear_bonus": 30,
+    },
+    {
+        "groups": [{ "type": &"armored", "count": 4, "spacing": 1.2 }],
+        "clear_bonus": 35,
+        "preview": &"armored",                   # shown one wave ahead in the UI
+    },
 ]
 ```
 

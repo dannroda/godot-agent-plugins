@@ -4,7 +4,8 @@ description: >
   Runs Godot 4.7 GDScript tests with godot --headless and a SceneTree runner that exits non-zero
   on failure, so CI can gate merges. Owns Godot tests in CI. Use for GitHub Actions jobs or a
   headless run that hangs or exits 0 despite SCRIPT ERROR lines. Not for export in CI
-  (`godot-export`), GDScript language (`godot-gdscript`).
+  (`godot-export`), GDScript language (`godot-gdscript`), or static parser/scene checks
+  (`godot-strict-checks`).
 ---
 
 # Godot GDScript headless testing (4.x)
@@ -54,13 +55,14 @@ var failed := 0
 
 func _initialize() -> void:
     for t: String in ["test_add", "test_load"]:
-        if call(t) != true:                       # a runtime error returns false (or null), not true
+        var ok: Variant = call(t)
+        if not (ok is bool and ok):                # a runtime error returns false (or null), not true
             failed += 1
             push_error("FAIL %s: did not finish (runtime error?)" % t)
     print("Results: %d passed, %d failed" % [passed, failed])
     quit(1 if failed > 0 else 0)
 
-func assert_eq(actual, expected, label: String) -> void:
+func assert_eq(actual: Variant, expected: Variant, label: String) -> void:
     if actual == expected:
         passed += 1
     else:

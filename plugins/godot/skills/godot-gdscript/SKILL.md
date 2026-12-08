@@ -5,7 +5,8 @@ description: >
   porting 3.x code. Use for .gd parse errors ("Cannot infer the type"), a coroutine that never
   resumes, a null @onready variable or 3.x upgrade breakage. Not for signals (`godot-signals-groups`),
   scenes (`godot-nodes-scenes`), C# (`godot-csharp`), CI tests
-  (`godot-gdscript-headless-testing`) or moving between 4.x versions (`godot-upgrade`).
+  (`godot-gdscript-headless-testing`), strict parser/lint checks (`godot-strict-checks`) or
+  moving between 4.x versions (`godot-upgrade`).
 ---
 
 # Godot GDScript (4.x)

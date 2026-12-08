@@ -4,7 +4,8 @@ description: >
   Godot 4.7 data-driven design with custom Resources: class_name and @export fields, .tres files,
   shared references vs duplicate_deep(), uids and threaded loading. Use for items, stats or enemy
   configs as data, or when editing one enemy changes every enemy or a .tres stops loading. Not for
-  save slots (`save-systems`) or the C# version (`godot-csharp`).
+  save slots (`save-systems`), the C# version (`godot-csharp`), or full data-driven registries,
+  JSON/CSV loaders and mod pipelines (`godot-data-driven`).
 ---
 
 # Godot Resources (4.x)

@@ -1,7 +1,7 @@
 ---
 name: puzzle
 description: >
-  Designs grid and logic puzzle games in any engine: match-3 cascades, Sokoban pushing,
+  Designs grid and logic puzzle games in Godot 4 (GDScript): match-3 cascades, Sokoban pushing,
   unique-solution grids (nonogram, Sudoku), exact undo and solver-checked levels. Use for a Candy
   Crush-like, Sokoban or Picross, or broken cascades, drifting undo or unsolvable levels. Not for
   physics puzzlers (`platformer`, `physics-tuning`) or card games (`card-game`).
@@ -59,21 +59,23 @@ ensures by default that the whole grid can be deduced from the first opening.
 
 ## Pattern 1: resolve to stability (match-3)
 
-```python
-def resolve(board, rng):
-    events, chain = [], 0
-    while True:
-        matches = find_matches(board)              # runs of 3+, rows and columns
-        if not matches:
+```gdscript
+func resolve(board: Array[Array], rng: RandomNumberGenerator) -> Array[Array]:
+    var events: Array[Array] = []
+    var chain := 0
+    while true:
+        var matches := find_matches(board)         # runs of 3+, rows and columns
+        if matches.is_empty():
             break
         chain += 1
-        specials = specials_from(matches)          # decide BEFORE clearing (shape and swap cell)
-        events.append(("clear", matches, chain))
-        clear(board, matches); place(board, specials)
-        events.append(("fall", apply_gravity(board)))
-        events.append(("spawn", refill(board, rng)))   # seeded RNG, saved in undo snapshots
+        var specials := specials_from(matches)     # decide BEFORE clearing (shape and swap cell)
+        events.append(["clear", matches, chain])
+        clear_cells(board, matches)
+        place_specials(board, specials)
+        events.append(["fall", apply_gravity(board)])
+        events.append(["spawn", refill(board, rng)])  # seeded RNG, saved in undo snapshots
     if not has_valid_move(board):
-        events.append(("shuffle", reshuffle_until_playable(board, rng)))
+        events.append(["shuffle", reshuffle_until_playable(board, rng)])
     return events
 ```
 

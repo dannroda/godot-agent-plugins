@@ -12,23 +12,36 @@ All take a seeded RNG.
 
 Simple, readable, gives recognizable rooms. Place rectangles, then connect.
 
-```python
-def generate(W, H, rng, attempts=200, rmin=4, rmax=9):
-    grid = [[0]*W for _ in range(H)]          # 0 = wall
-    rooms = []
-    for _ in range(attempts):
-        w = rng.randint(rmin, rmax); h = rng.randint(rmin, rmax)
-        x = rng.randint(1, W - w - 1); y = rng.randint(1, H - h - 1)
-        new = (x, y, w, h)
-        if any(_overlap(new, o, pad=1) for o in rooms):
-            continue                          # keep at least one tile between rooms
-        _carve_room(grid, new)
-        if rooms:                             # connect to the previously placed room
-            (cx, cy), (px, py) = _center(new), _center(rooms[-1])
-            _carve_h(grid, px, cx, py)        # horizontal leg
-            _carve_v(grid, py, cy, cx)        # vertical leg -> L-shaped corridor
-        rooms.append(new)
-    return grid, rooms
+```gdscript
+static func generate_rooms(width: int, height: int, rng: RandomNumberGenerator, attempts: int = 200, rmin: int = 4, rmax: int = 9) -> Dictionary:
+    var grid: Array[Array] = []
+    for _y in height:
+        var row: Array[int] = []
+        row.resize(width)
+        row.fill(0)
+        grid.append(row)
+    var rooms: Array[Rect2i] = []
+    for _i in attempts:
+        var rw := rng.randi_range(rmin, rmax)
+        var rh := rng.randi_range(rmin, rmax)
+        var rx := rng.randi_range(1, width - rw - 1)
+        var ry := rng.randi_range(1, height - rh - 1)
+        var rect := Rect2i(rx, ry, rw, rh)
+        var overlaps := false
+        for o: Rect2i in rooms:
+            if rect.grow(1).intersects(o):       # keep at least one tile between rooms
+                overlaps = true
+                break
+        if overlaps:
+            continue
+        _carve_room(grid, rect)
+        if not rooms.is_empty():                 # connect to the previously placed room
+            var c := rect.get_center()
+            var p := rooms[-1].get_center()
+            _carve_h(grid, p.x, c.x, p.y)        # horizontal leg
+            _carve_v(grid, p.y, c.y, c.x)        # vertical leg -> L-shaped corridor
+        rooms.append(rect)
+    return {"grid": grid, "rooms": rooms}
 ```
 
 For more interesting connectivity than "chain the rooms", connect rooms via a
@@ -39,20 +52,28 @@ minimum spanning tree of their centers, then add a few extra edges for loops.
 Splits space recursively, guaranteeing rooms never overlap and tile the map. Good
 for structured, building-like dungeons.
 
-```python
-def bsp(node, rng, depth, min_size=8):
-    if depth == 0 or (node.w < min_size*2 and node.h < min_size*2):
-        node.room = _random_room_inside(node, rng)   # leaf: place one room
+```gdscript
+static func bsp(node: Dictionary, rng: RandomNumberGenerator, depth: int, min_size: int = 8) -> void:
+    var rect: Rect2i = node["rect"]
+    if depth == 0 or (rect.size.x < min_size * 2 and rect.size.y < min_size * 2):
+        node["room"] = _random_room_inside(rect, rng)   # leaf: place one room
         return
-    if node.w > node.h:                               # split the longer axis
-        cut = rng.randint(min_size, node.w - min_size)
-        left, right = node.split_vertical(cut)
+    var left_rect: Rect2i
+    var right_rect: Rect2i
+    if rect.size.x > rect.size.y:                       # split the longer axis
+        var cut := rng.randi_range(min_size, rect.size.x - min_size)
+        left_rect = Rect2i(rect.position, Vector2i(cut, rect.size.y))
+        right_rect = Rect2i(rect.position + Vector2i(cut, 0), Vector2i(rect.size.x - cut, rect.size.y))
     else:
-        cut = rng.randint(min_size, node.h - min_size)
-        left, right = node.split_horizontal(cut)
-    bsp(left, rng, depth-1, min_size); bsp(right, rng, depth-1, min_size)
-    node.children = (left, right)
-    _connect(left.room_or_subroom(), right.room_or_subroom(), rng)  # join siblings
+        var cut := rng.randi_range(min_size, rect.size.y - min_size)
+        left_rect = Rect2i(rect.position, Vector2i(rect.size.x, cut))
+        right_rect = Rect2i(rect.position + Vector2i(0, cut), Vector2i(rect.size.x, rect.size.y - cut))
+    var left := {"rect": left_rect}
+    var right := {"rect": right_rect}
+    bsp(left, rng, depth - 1, min_size)
+    bsp(right, rng, depth - 1, min_size)
+    node["children"] = [left, right]
+    _connect(_pick_room(left), _pick_room(right), rng)  # join siblings
 ```
 
 Connect siblings as the recursion unwinds, so every region links to its sibling
@@ -63,41 +84,51 @@ and the whole tree stays connected.
 Organic caverns. Either carve with a drunkard's walk, or seed noise then smooth
 with cellular automata.
 
-```python
+```gdscript
 # Drunkard's walk: a digger wanders, carving floor, until enough is open.
-def drunkard(W, H, rng, target_ratio=0.45, max_steps=None):
-    if W < 3 or H < 3 or not 0 <= target_ratio <= 1:
-        raise ValueError("need W,H >= 3 and target_ratio in [0,1]")
-    goal = int(W*H*target_ratio)             # fraction of the whole map, including its border
-    capacity = (W-2)*(H-2)
-    if goal > capacity:
-        raise ValueError("target exceeds the carveable interior")
-    if max_steps is None:
-        max_steps = capacity * 100
+static func drunkard(width: int, height: int, rng: RandomNumberGenerator, target_ratio: float = 0.45, max_steps: int = -1) -> Array[Array]:
+    assert(width >= 3 and height >= 3 and target_ratio >= 0.0 and target_ratio <= 1.0)
+    var goal := int(width * height * target_ratio)
+    var capacity := (width - 2) * (height - 2)
+    assert(goal <= capacity, "target exceeds the carveable interior")
     if max_steps < 0:
-        raise ValueError("max_steps must be non-negative")
-    grid = [[0]*W for _ in range(H)]
-    x, y = W//2, H//2; carved = 0
-    for _ in range(max_steps):
-        if carved == goal: return grid
-        if grid[y][x] == 0: grid[y][x] = 1; carved += 1
-        dx, dy = rng.choice([(1,0), (-1,0), (0,1), (0,-1)])
-        x = min(max(x + dx, 1), W-2)        # cardinal steps keep carved floor 4-connected
-        y = min(max(y + dy, 1), H-2)
-    if carved < goal:
-        raise RuntimeError("target not reached within max_steps")
-    return grid
+        max_steps = capacity * 100
+    var grid: Array[Array] = []
+    for _y in height:
+        var row: Array[int] = []
+        row.resize(width)
+        row.fill(0)
+        grid.append(row)
+    var pos := Vector2i(width / 2, height / 2)
+    var carved := 0
+    var dirs: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
+    for _step in max_steps:
+        if carved == goal:
+            return grid
+        if int(grid[pos.y][pos.x]) == 0:
+            grid[pos.y][pos.x] = 1
+            carved += 1
+        var d: Vector2i = dirs[rng.randi_range(0, 3)]
+        pos.x = clampi(pos.x + d.x, 1, width - 2)   # cardinal steps keep floor 4-connected
+        pos.y = clampi(pos.y + d.y, 1, height - 2)
+    push_error("target not reached within max_steps")
+    return []
 
 # Cellular automata smoothing: a cell becomes wall if most neighbors are walls.
-def smooth(grid, W, H, steps=4):
-    for _ in range(steps):
-        new = [row[:] for row in grid]
-        for y in range(1, H-1):
-            for x in range(1, W-1):
-                walls = sum(1 for dy in (-1,0,1) for dx in (-1,0,1)
-                            if grid[y+dy][x+dx] == 0)
-                new[y][x] = 0 if walls >= 5 else 1   # 5/9 majority rule
-        grid = new
+static func smooth(grid: Array[Array], width: int, height: int, steps: int = 4) -> Array[Array]:
+    for _s in steps:
+        var next_grid: Array[Array] = []
+        for row: Array in grid:
+            next_grid.append(row.duplicate())
+        for y in range(1, height - 1):
+            for x in range(1, width - 1):
+                var walls := 0
+                for dy in [-1, 0, 1]:
+                    for dx in [-1, 0, 1]:
+                        if int(grid[y + dy][x + dx]) == 0:
+                            walls += 1
+                next_grid[y][x] = 0 if walls >= 5 else 1   # 5/9 majority rule
+        grid = next_grid
     return grid
 ```
 
@@ -116,44 +147,82 @@ tile by weight, then **propagate** — shrink neighbours to tiles still compatib
 spreading until nothing changes. An empty cell is a contradiction: restart (or
 backtrack).
 
-```python
-DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]          # +x, -x, +y, -y
+```gdscript
+const DIRS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
 
-def wfc(W, H, weights, allowed, rng, max_restarts=20):
-    """weights: {tile: weight}; allowed[(tile, d)]: tiles that may sit in DIRS[d] of tile."""
-    for _ in range(max_restarts):
-        cells = [[set(weights) for _ in range(W)] for _ in range(H)]
-        failed = False
-        # Validate the initial domains too: singleton grids still have adjacency constraints.
-        stack = [(x, y) for y in range(H) for x in range(W)]
+# weights: Dictionary { tile_id: float }
+# allowed: Dictionary { [tile_id, dir_idx]: Dictionary { neighbor_tile_id: true } }
+static func wfc(width: int, height: int, weights: Dictionary, allowed: Dictionary, rng: RandomNumberGenerator, max_restarts: int = 20) -> Array[Array]:
+    var all_tiles: Array = weights.keys()
+    all_tiles.sort()
+    for _attempt in max_restarts:
+        var cells: Array[Array] = []
+        var stack: Array[Vector2i] = []
+        for y in height:
+            var row: Array[Dictionary] = []
+            for x in width:
+                var domain := {}
+                for t in all_tiles:
+                    domain[t] = true
+                row.append(domain)
+                stack.append(Vector2i(x, y))
+            cells.append(row)
+
+        var failed := false
         while not failed:
-            # Propagate: shrink neighbours to tiles some remaining option still allows.
-            while stack and not failed:
-                cx, cy = stack.pop()
-                for d, (dx, dy) in enumerate(DIRS):
-                    nx, ny = cx + dx, cy + dy
-                    if not (0 <= nx < W and 0 <= ny < H):
+            while not stack.is_empty() and not failed:
+                var c: Vector2i = stack.pop_back()
+                for d in DIRS.size():
+                    var n := c + DIRS[d]
+                    if n.x < 0 or n.x >= width or n.y < 0 or n.y >= height:
                         continue
-                    support = set().union(*(allowed[(t, d)] for t in cells[cy][cx]))
-                    narrowed = cells[ny][nx] & support
-                    if narrowed != cells[ny][nx]:
-                        if not narrowed:
-                            failed = True                # contradiction: restart
+                    var support := {}
+                    for t in (cells[c.y][c.x] as Dictionary).keys():
+                        for ok_tile in (allowed[[t, d]] as Dictionary).keys():
+                            support[ok_tile] = true
+                    var target: Dictionary = cells[n.y][n.x]
+                    var narrowed := {}
+                    for t in target.keys():
+                        if support.has(t):
+                            narrowed[t] = true
+                    if narrowed.size() != target.size():
+                        if narrowed.is_empty():
+                            failed = true            # contradiction: restart
                             break
-                        cells[ny][nx] = narrowed
-                        stack.append((nx, ny))
-            if failed: break
-            # Observe only after propagation, including on the first iteration.
-            open_cells = [(len(cells[y][x]), x, y) for y in range(H) for x in range(W)
-                          if len(cells[y][x]) > 1]
-            if not open_cells:
-                return [[next(iter(c)) for c in row] for row in cells]
-            fewest = min(n for n, _, _ in open_cells)
-            _, x, y = rng.choice([c for c in open_cells if c[0] == fewest])
-            opts = sorted(cells[y][x])                   # sorted: set order is not stable
-            cells[y][x] = {rng.choices(opts, [weights[t] for t in opts])[0]}
-            stack = [(x, y)]
-    raise RuntimeError("no solution within max_restarts")
+                        cells[n.y][n.x] = narrowed
+                        stack.append(n)
+            if failed:
+                break
+            var min_opts := 1 << 30
+            var candidates: Array[Vector2i] = []
+            for y in height:
+                for x in width:
+                    var sz: int = (cells[y][x] as Dictionary).size()
+                    if sz > 1:
+                        if sz < min_opts:
+                            min_opts = sz
+                            candidates = [Vector2i(x, y)]
+                        elif sz == min_opts:
+                            candidates.append(Vector2i(x, y))
+            if candidates.is_empty():
+                var out: Array[Array] = []
+                for y in height:
+                    var row: Array = []
+                    for x in width:
+                        row.append((cells[y][x] as Dictionary).keys()[0])
+                    out.append(row)
+                return out
+            var pick: Vector2i = candidates[rng.randi_range(0, candidates.size() - 1)]
+            var opts: Array = (cells[pick.y][pick.x] as Dictionary).keys()
+            opts.sort()                              # sorted: Dictionary order must be stable
+            var w_arr := PackedFloat32Array()
+            for t in opts:
+                w_arr.append(float(weights[t]))
+            var chosen = opts[rng.rand_weighted(w_arr)]
+            cells[pick.y][pick.x] = {chosen: true}
+            stack = [pick]
+    push_error("no WFC solution within max_restarts")
+    return []
 ```
 
 - Author symmetric rules: if B may sit east of A, A must be allowed west of B.
@@ -172,15 +241,17 @@ Generation can isolate regions. Flood-fill from the spawn; if floor tiles remain
 unreached, either discard the map, dig a tunnel to the nearest reached tile, or
 keep only the largest region.
 
-```python
-def reachable_floor(grid, start):    # assumes a solid wall border (no bounds checks)
-    seen, stack = set(), [start]
-    while stack:
-        x, y = stack.pop()
-        if (x, y) in seen or grid[y][x] == 0: continue
-        seen.add((x, y))
-        stack += [(x+1,y),(x-1,y),(x,y+1),(x,y-1)]
-    return seen        # compare len(seen) to total floor count; reconnect the rest
+```gdscript
+static func reachable_floor(grid: Array, start: Vector2i) -> Dictionary:    # assumes solid wall border
+    var seen := {}
+    var stack: Array[Vector2i] = [start]
+    while not stack.is_empty():
+        var p: Vector2i = stack.pop_back()
+        if seen.has(p) or int(grid[p.y][p.x]) == 0:
+            continue
+        seen[p] = true
+        stack.append_array([p + Vector2i.RIGHT, p + Vector2i.LEFT, p + Vector2i.DOWN, p + Vector2i.UP])
+    return seen        # compare seen.size() to total floor count; reconnect the rest
 ```
 
 Also validate: a path from spawn to exit exists (reuse `game-ai` A*), the spawn

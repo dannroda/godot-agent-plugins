@@ -1,6 +1,6 @@
 ---
 name: "blender-scripting"
-description: "Use when building, editing, checking or previewing 3D game assets with Blender Python (bpy, bmesh) in headless mode: props and blockouts, modifiers, UVs, materials, keyframes, render previews, poly and scale audits. Covers Blender 5 API changes (action.fcurves, use_auto_smooth, use_nodes). To export to a game engine, see blender-to-godot."
+description: "Use when building, editing, checking or previewing 3D game assets with Blender Python (bpy, bmesh) in headless mode: props and blockouts, modifiers, UVs, materials, keyframes, render previews, poly and scale audits. Covers Blender 5 API changes (action.fcurves, use_auto_smooth, use_nodes). To export to a game engine, see `blender-to-godot`."
 ---
 
 # Blender scripting (5.x)

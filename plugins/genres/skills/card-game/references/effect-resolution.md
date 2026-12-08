@@ -1,6 +1,6 @@
 # Card effect resolution and structure (depth)
 
-Detail behind `SKILL.md`. Engine-neutral pseudocode. Models how card effects resolve, how
+Detail behind `SKILL.md` in GDScript. Models how card effects resolve, how
 triggers stack, and how deck construction shapes the game.
 
 Contents:
@@ -17,19 +17,21 @@ Contents:
 Define a small vocabulary of **operations**; every card is a list of them. Adding a card means
 adding data, not code. This keeps cards testable and prevents per-card spaghetti.
 
-```python
+```gdscript
 # A handful of ops cover most card games. Extend deliberately.
-OPS = {
-    "damage":     lambda fx, ctx: deal_damage(ctx.target(fx), fx["amount"]),
-    "heal":       lambda fx, ctx: heal(ctx.target(fx), fx["amount"]),
-    "draw":       lambda fx, ctx: ctx.owner.draw(fx["amount"]),
-    "gain_res":   lambda fx, ctx: add_resource(ctx.owner, fx["amount"]),
-    "summon":     lambda fx, ctx: summon(ctx.owner, fx["unit_id"]),
-    "buff":       lambda fx, ctx: add_modifier(ctx.target(fx), fx["mod"]),
-    "destroy":    lambda fx, ctx: move_to_discard(ctx.target(fx)),
+var ops: Dictionary = {
+    "damage":   func(fx: Dictionary, ctx: Dictionary) -> void: deal_damage(ctx["target"], int(fx["amount"])),
+    "heal":     func(fx: Dictionary, ctx: Dictionary) -> void: heal(ctx["target"], int(fx["amount"])),
+    "draw":     func(fx: Dictionary, ctx: Dictionary) -> void: draw(ctx["owner"], int(fx["amount"])),
+    "gain_res": func(fx: Dictionary, ctx: Dictionary) -> void: add_resource(ctx["owner"], int(fx["amount"])),
+    "summon":   func(fx: Dictionary, ctx: Dictionary) -> void: summon(ctx["owner"], StringName(fx["unit_id"])),
+    "buff":     func(fx: Dictionary, ctx: Dictionary) -> void: add_modifier(ctx["target"], fx["mod"]),
+    "destroy":  func(fx: Dictionary, ctx: Dictionary) -> void: move_to_discard(ctx["target"]),
 }
-def resolve_effect(fx, ctx):
-    OPS[fx["op"]](fx, ctx)
+
+func resolve_effect(fx: Dictionary, ctx: Dictionary) -> void:
+    var fn: Callable = ops[String(fx["op"])]
+    fn.call(fx, ctx)
 ```
 
 ## 2. The resolution queue / stack
@@ -41,19 +43,24 @@ through an explicit structure so order is deterministic:
 - **Stack (LIFO):** the most recently added effect resolves first — this is how trading card
   games model "responses" (the last thing said happens first). Choose one and document it.
 
-```python
-# Stack model (pseudocode): pushing during resolution lets responses resolve first.
-stack = []
-def push_effect(fx, ctx): stack.append((fx, ctx))
-MAX_PUSHES = 100                       # per player action; stops A-triggers-B-triggers-A loops
-def resolve_stack():
-    pushes = 0
-    while stack:
-        fx, ctx = stack.pop()          # LIFO: last in resolves first
-        resolve_effect(fx, ctx)        # may push more (triggers) -> they resolve next
+```gdscript
+# Stack model: pushing during resolution lets responses resolve first.
+var stack: Array[Dictionary] = []
+const MAX_PUSHES := 100                  # per player action; stops A-triggers-B-triggers-A loops
+
+func push_effect(fx: Dictionary, ctx: Dictionary) -> void:
+    stack.append({"fx": fx, "ctx": ctx})
+
+func resolve_stack() -> void:
+    var pushes := 0
+    while not stack.is_empty():
+        var item: Dictionary = stack.pop_back()    # LIFO: last in resolves first
+        resolve_effect(item["fx"], item["ctx"])    # may push more (triggers)
         pushes += 1
         if pushes > MAX_PUSHES:
-            stack.clear(); log("trigger loop stopped", fx); break
+            stack.clear()
+            push_warning("trigger loop stopped")
+            break
 ```
 
 Decide simultaneity rules up front: when several triggers fire at once, order them by a fixed
@@ -66,9 +73,13 @@ rule (active player first, then by timestamp) so outcomes are reproducible.
 - **Keywords:** named, reusable abilities (e.g. taunt/guard, lifesteal, poison/DoT, shield).
   Implement each once as a modifier or trigger and tag cards with it — never re-implement per card.
 
-```python
-# Event bus (pseudocode): triggers subscribe; effects fire when the event is published.
-on("creature_died", lambda ev: [push_effect(t, ctx_for(t)) for t in triggers_for("on_death", ev)])
+```gdscript
+# Event bus: triggers subscribe; effects fire when the event is published.
+signal card_event(kind: StringName, payload: Dictionary)
+
+func _on_creature_died(ev: Dictionary) -> void:
+    for t: Dictionary in triggers_for(&"on_death", ev):
+        push_effect(t, ctx_for(t, ev))
 ```
 
 ## 4. Targeting
@@ -108,11 +119,13 @@ any roguelite, but the deck itself is the character sheet.
   smoothing system (e.g. bound how long before a needed resource appears). Decide intentionally;
   document it so balance math accounts for it.
 
-```python
-def shuffle(cards, rng):                 # Fisher–Yates
-    for i in range(len(cards) - 1, 0, -1):
-        j = rng.int_inclusive(0, i)      # j in 0..i, both ends included
-        cards[i], cards[j] = cards[j], cards[i]
+```gdscript
+func shuffle_cards(cards: Array, rng: RandomNumberGenerator) -> void:   # Fisher-Yates
+    for i in range(cards.size() - 1, 0, -1):
+        var j := rng.randi_range(0, i)           # j in 0..i, both ends included
+        var tmp: Variant = cards[i]
+        cards[i] = cards[j]
+        cards[j] = tmp
 ```
 
 | Engine | Seedable generator | Integer in `0..i` inclusive | Built-in shuffle |

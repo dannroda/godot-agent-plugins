@@ -1,7 +1,7 @@
 ---
 name: fps-shooter
 description: >
-  Designs first-person shooter combat in any engine: hitscan vs projectiles, time-to-kill, damage
+  Designs first-person shooter combat in Godot 4 (GDScript): hitscan vs projectiles, time-to-kill, damage
   falloff, recoil patterns, ADS sensitivity and lag-compensated hits. Use for a Doom- or
   Counter-Strike-like, or guns that feel weak or shots that do not register. Not for the camera
   rig (`camera-systems`), shake and hit-stop (`game-feel`) or raycast APIs (`godot-physics`).
@@ -71,14 +71,16 @@ same axis). The crosshair then moves across targets at the same rate on screen n
 
 ## Pattern 1: fire rate that survives low FPS
 
-```python
-# Pseudocode, per frame. Schedule shots on a clock; never reset the timer to "now".
-interval = 1.0 / FIRE_RATE                     # 9.75 rounds/s -> 0.1026 s
+```gdscript
+# Per frame. Schedule shots on a clock; never reset the timer to "now".
+var interval := 1.0 / FIRE_RATE                  # 9.75 rounds/s -> 0.1026 s
 if trigger_held and ammo > 0:
-    if next_shot_time < now - interval:        # idle gap: do not bank shots
+    if next_shot_time < now - interval:          # idle gap: do not bank shots
         next_shot_time = now
-    while next_shot_time <= now and ammo > 0:  # several shots in one long frame
-        fire(spread_for(shot_index)); ammo -= 1; shot_index += 1
+    while next_shot_time <= now and ammo > 0:    # several shots in one long frame
+        fire(spread_for(shot_index))
+        ammo -= 1
+        shot_index += 1
         next_shot_time += interval
 ```
 
@@ -87,15 +89,18 @@ at about 450-600 rpm depending on frame rate.
 
 ## Pattern 2: TTK table
 
-```python
-def ttk(hp, dmg_per_shot, rate):               # first shot at t = 0
-    shots = ceil(hp / dmg_per_shot)
-    return shots, (shots - 1) / rate
+```gdscript
+func ttk(hp: float, dmg_per_shot: float, rate: float) -> Dictionary:  # first shot at t = 0
+    var shots := ceili(hp / dmg_per_shot)
+    return {"shots": shots, "seconds": float(shots - 1) / rate}
 
-for w in weapons:
-    for hp in TARGET_HPS:                      # e.g. 100, 150 (armour), boss values
-        for zone, mult in (("head", w.head), ("body", 1.0), ("legs", w.legs)):
-            print(w.id, hp, zone, *ttk(hp, w.damage(range_band) * mult, w.rate))
+func print_ttk_table(weapons: Array[Dictionary], target_hps: Array[float], range_band: float) -> void:
+    for w: Dictionary in weapons:
+        for hp: float in target_hps:             # e.g. 100.0, 150.0 (armour), boss values
+            for zone: String in ["head", "body", "legs"]:
+                var mult: float = float(w.get(zone + "_mult", 1.0))
+                var res := ttk(hp, float(w["damage"]) * mult, float(w["rate"]))
+                print("%s hp=%.0f %s -> %d shots (%.2fs)" % [w["id"], hp, zone, res["shots"], res["seconds"]])
 ```
 
 ## Gotchas

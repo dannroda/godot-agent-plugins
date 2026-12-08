@@ -1,7 +1,7 @@
 ---
 name: visual-novel
 description: >
-  Builds visual novels and choice-driven stories in Ren'Py or any engine: routes and endings,
+  Builds visual novels and choice-driven stories in Godot 4 (GDScript): routes and endings,
   save-anywhere, backlog, skip-read-only and typewriter text. Use for a VN or dating sim, or loads
   at the wrong line, skip running through unread text or an unreachable ending. Not for dialogue
   in a larger game or Ink and Yarn (`dialogue-systems`) or text box widgets (`godot-ui-control`).
@@ -9,9 +9,9 @@ description: >
 
 # Visual novel
 
-Owns the shape of a branching story and the reading conveniences players expect. The script
-runtime (Ren'Py, Ink, Yarn Spinner) does the stepping; this skill decides routes, flags,
-saves and the reader-facing systems, and checks them.
+Owns the shape of a branching story and the reading conveniences players expect in Godot 4.
+The script runtime (Ink, Yarn Spinner, or a JSON graph runner from `dialogue-systems`) does the
+stepping; this skill decides routes, flags, saves and the reader-facing systems, and checks them.
 
 ## When to use
 
@@ -25,9 +25,9 @@ widgets (`godot-ui-control`, `game-ui-ux`).
 
 ## Workflow
 
-1. **Find the engine.** In Ren'Py (`game/*.rpy`), the engine already has save-anywhere,
-   rollback, history, skip, auto-forward and text speed: restyle its screens and preferences,
-   and spend the effort on routes and flags. Elsewhere, build those systems from refs §4-5.
+1. **Choose the script runtime** (Ink, Yarn Spinner, or the JSON runner in `dialogue-systems`)
+   and build the reader layer (backlog, skip, auto-forward, persistent seen-line store,
+   `RichTextLabel` typewriter) from Pattern 1 and refs §4-5.
 2. **Draw the route map** before writing: common route, the lock-in point (often about a
    third of the way through), each route's endings, and a true ending gated on finishing
    others if wanted. Write the flags and the thresholds each ending needs next to it.
@@ -41,9 +41,6 @@ widgets (`godot-ui-control`, `game-ui-ux`).
 5. **Saves resume the exact line** with all flags, and seen-text data lives in a persistent
    store shared by all saves (refs §4).
 6. **Check it.** Run what applies and report the output:
-   - Ren'Py: `./renpy.sh <project> lint --error-code` (exit 1 on lint errors), and
-     `./renpy.sh <project> test` for scripted test cases (8.6.2 and later quit when they finish,
-     exit 1 on a failure; older versions wait for input unless a `teardown` runs `exit`);
    - Ink: `inklecate -o story.json story.ink` (exit 1 on compile errors; for word counts run
      `inklecate -s story.ink` separately: it writes no JSON and exits 0 even on a broken story),
      then a breadth-first walk with inkjs: `Continue()` while `canContinue`, save
@@ -51,40 +48,42 @@ widgets (`godot-ui-control`, `game-ui-ux`).
      and collect `currentTags` at each end. Tag ending lines (for example `# ending:
      alice_good`) and assert every planned ending appears. Cap the depth and dedupe states
      for big scripts;
-   - any engine: save at a choice, quit, load, and confirm the same line and choices appear;
-     enable skip on a fresh profile and confirm it stops at the first unseen line.
+   - Godot headless test (`godot-gdscript-headless-testing`): save at a choice, quit, load, and
+     confirm the same line and choices appear; enable skip on a fresh profile and confirm it stops
+     at the first unseen line.
 
 ## Reader systems
 
 | System | Default | Notes |
 |--------|---------|-------|
-| Text speed | instant or fast by default, with a slider | Ren'Py's own default is instant (`preferences.text_cps = 0`) |
-| Skip | read text only; stops at choices and unseen lines | Ren'Py: `preferences.skip_unseen = False` |
-| Auto-forward | delay scaled by line length; pauses at choices | Ren'Py: `preferences.afm_time = 15` |
-| Backlog | 100-200 lines, with voice replay | Ren'Py: the stock `history` screen (`_history_list`, `config.history_length = 250` in the default `gui.rpy`) |
-| Saves | many slots with thumbnail, date and chapter, plus quick save | autosave at chapter starts and before choices |
-| Galleries | CG, music and ending lists unlocked across all saves | Ren'Py `persistent` data |
+| Text speed | instant or fast by default, with a slider | store chars-per-second in user settings; `0` = instant |
+| Skip | read text only; stops at choices and unseen lines | check `seen_lines` in persistent profile data (`user://profile.json`) |
+| Auto-forward | delay scaled by line length; pauses at choices | start timer after reveal finishes; cancel on any advance input |
+| Backlog | 100-200 lines, with voice replay | ring buffer of `{speaker, text, voice_id}` displayed in a `ScrollContainer` |
+| Saves | many slots with thumbnail, date and chapter, plus quick save | autosave at chapter starts and before choices (`save-systems`) |
+| Galleries | CG, music and ending lists unlocked across all saves | store in `user://profile.json` outside per-slot saves |
 
 ## Pattern 1: typewriter reveal that does not jump
 
-```python
-# Set the full text once, then reveal by visible-character count.
-def show_line(speaker, text):
+```gdscript
+# Godot 4.7+: set the full text once, then reveal by visible_characters.
+# Configure body.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+# so hidden characters still reserve line breaks and words never jump mid-line.
+func show_line(speaker: String, text: String, line_id: String) -> void:
     name_label.text = speaker
     body.text = text                         # wrapping decided once, on the full text
-    shown = 0.0
-    while shown < visible_length(body) and not advance_pressed():
-        shown += cps * frame_dt()
-        body.visible_characters = int(shown)
-        wait_frame()
+    body.visible_characters = 0
+    var total := body.get_total_character_count()
+    var shown := 0.0
+    while int(shown) < total and not advance_pressed:
+        await get_tree().process_frame
+        shown += cps * get_process_delta_time()
+        body.visible_characters = mini(int(shown), total)
     body.visible_characters = -1             # first press completes the line
-    backlog.append((speaker, text)); seen.add(line_id)
-    wait_for_advance()                       # second press moves on
+    backlog.append({"speaker": speaker, "text": text})
+    seen[line_id] = true
+    await _wait_for_advance()                # second press moves on
 ```
-
-Godot 4.7: `RichTextLabel.visible_characters` with `visible_characters_behavior =
-TextServer.VC_CHARS_AFTER_SHAPING` (the default leaves hidden text out of line breaking, so
-words still jump).
 
 ## Gotchas
 
@@ -92,15 +91,14 @@ words still jump).
   the exact position with `state.ToJson()`; Yarn Spinner restores only the node (refs §4).
 - **Old saves break after an update** → lines moved or edited under a save. Give lines stable
   IDs, keep released labels, and test loading saves from the previous build.
-- **Ren'Py flag not saved or reset on load** → declared with `define` (meant for constants)
-  instead of `default`. Story state uses `default`.
 - **Skip runs through new text** → seen-text stored per save, or skip set to "all". Store seen
-  line IDs in persistent data shared by all saves.
+  line IDs in persistent profile data (`user://profile.json`) shared by all saves.
 - **An ending is unreachable** → thresholds above the maximum the choices can give, or a flag
   set on one branch and read on another. Run the reachability walk (step 6).
 - **Choices feel fake** → branches merge back immediately with no reaction. Pay each choice
   off with at least one later line, sprite or option.
-- **Text jumps between lines or shows raw tags** → the reveal slices the string (Pattern 1).
+- **Text jumps between lines or shows raw tags** → the reveal slices the string or leaves
+  `visible_characters_behavior` at its default (`VC_CHARS_BEFORE_SHAPING`, Pattern 1).
 - **Branch explosion** → fully separate trees for every choice. Branch and merge, with flags
   that vary lines, and reserve full routes for the big decisions.
 - **Text baked into code or images** → no translation path. Keep strings in the script or a
@@ -110,7 +108,7 @@ words still jump).
 
 - `references/script-and-flow.md`: read when designing the script data model, choosing a
   route structure, picking ending logic from flags, writing save-anywhere data (Ink, Yarn
-  Spinner and Ren'Py specifics), backlog, skip and auto behaviour, staging conventions or
+  Spinner, and JSON runner specifics), backlog, skip and auto behaviour, staging conventions or
   localisation.
 
 Related: `dialogue-systems` (Ink and Yarn runtimes), `save-systems` (slots, versioning),
@@ -121,12 +119,7 @@ Related: `dialogue-systems` (Ink and Yarn runtimes), `save-systems` (slots, vers
 
 Last verified: 2026-11-30.
 
-- Ren'Py 8.6.2 is the current stable release (2026-11-26; 8.6 moved to SDL3 and raised the iOS,
-  macOS and mobile GPU minimums): https://www.renpy.org/latest.html. Preference defaults
-  (`text_cps = 0`, `afm_time = 15`, `skip_unseen = False`):
-  https://www.renpy.org/doc/html/preferences.html. `lint --error-code` and `test`:
-  https://www.renpy.org/doc/html/cli.html; test exit status:
-  https://www.renpy.org/doc/html/testcases.html.
+- Godot 4.7 `RichTextLabel.visible_characters` with `TextServer.VC_CHARS_AFTER_SHAPING`.
 - inklecate exits 1 on compile errors; `-s` only prints story stats (no JSON, exit 0 even on
   errors) (inklecate/CommandLineTool.cs in https://github.com/inkle/ink, ink 1.2.1).
 - inkjs 2.4.0 typings: `Continue()`, `canContinue`, `currentChoices`, `currentTags`,

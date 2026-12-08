@@ -1,6 +1,6 @@
 ---
 name: "godot-data-driven"
-description: "Use for deep work on data-driven Godot 4 content and gameplay-logic layering: custom Resource design (sharing, duplicate, local_to_scene, caching traps), content databases/registries, JSON or CSV import with zero-trust validation, save files, mod loading pipelines and loader security, splitting god classes into domain/presentation/persistence layers with contexts, and designer-facing tooling."
+description: "Use for deep work on data-driven Godot 4 content and gameplay-logic layering: custom Resource design (sharing, duplicate, local_to_scene, caching traps), content databases/registries, JSON or CSV import with zero-trust validation, save files, mod loading pipelines and loader security, splitting god classes into domain/presentation/persistence layers with contexts, and designer-facing tooling. For custom Resource basics see `godot-resources`; for save slot design see `save-systems`."
 ---
 
 # Godot 4 Data-Driven Design
@@ -98,7 +98,7 @@ func get_weapon(id: StringName) -> WeaponData:
 
 ## 3. External text data (JSON / CSV)
 
-Use for content edited outside Godot. JSON: nested content (enemies, waves, dialogue). CSV: balance tables, localization (Godot imports CSV as translations by default; for a raw data CSV, switch its import mode to keep the file as-is (verify the option name in the Import dock)).
+Use for content edited outside Godot. JSON: nested content (enemies, waves, dialogue). CSV: balance tables, localization (Godot imports CSV as translations by default; for a raw data CSV, switch its import mode to **Keep File (exported as is)** in the Import dock).
 
 ### Zero-trust loading
 Treat every external file (JSON, CSV, saves, mods) as broken or hostile. Fail per entry, never per game; collect all errors into one report.

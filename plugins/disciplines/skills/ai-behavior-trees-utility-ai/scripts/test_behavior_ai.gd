@@ -20,7 +20,7 @@ class Probe extends RefCounted:
 
 
 func _initialize() -> void:
-	AI = load(get_script().resource_path.get_base_dir().path_join("behavior_ai.gd"))
+	AI = load((get_script() as Script).resource_path.get_base_dir().path_join("behavior_ai.gd"))
 	_test_lost_guard_aborts_action()
 	_test_wait_takes_full_time_twice()
 	_test_cooldown_survives_abort()

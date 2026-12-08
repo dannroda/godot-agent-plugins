@@ -1,7 +1,7 @@
 # Puzzle board models and resolution (depth)
 
-Detail behind `SKILL.md`. Engine-neutral pseudocode. Board coordinates are `(y, x)` with
-`(0,0)` top-left and `y` growing downward (matches most tilemaps).
+Detail behind `SKILL.md` in GDScript. Board coordinates are `(y, x)` with
+`(0, 0)` top-left and `y` growing downward (matching `TileMapLayer`).
 
 Contents:
 1. Match-3 full resolution
@@ -17,19 +17,22 @@ Contents:
 
 The resolution loop is: detect matches → score → clear → gravity → refill → repeat until stable.
 
-```python
-def apply_gravity(board):
-    for x in range(W):
+```gdscript
+func apply_gravity(board: Array[Array]) -> void:
+    for x in W:
         # Compact non-empty cells downward within each column.
-        column = [board[y][x] for y in range(H) if board[y][x] is not EMPTY]
-        pad = [EMPTY] * (H - len(column))
-        for y in range(H):
-            board[y][x] = (pad + column)[y]      # empties on top, pieces settle to the bottom
+        var column: Array[int] = []
+        for y in H:
+            if int(board[y][x]) != EMPTY:
+                column.append(int(board[y][x]))
+        var pad_count := H - column.size()
+        for y in H:
+            board[y][x] = EMPTY if y < pad_count else column[y - pad_count]
 
-def refill(board, rng):
-    for y in range(H):
-        for x in range(W):
-            if board[y][x] is EMPTY:
+func refill(board: Array[Array], rng: RandomNumberGenerator) -> void:
+    for y in H:
+        for x in W:
+            if int(board[y][x]) == EMPTY:
                 board[y][x] = random_piece(rng)  # seeded RNG for reproducibility
 ```
 
@@ -45,18 +48,21 @@ a move exists.
 
 A board with no possible matching move is a soft-lock. Detect it and react:
 
-```python
-def has_valid_move(board):
+```gdscript
+func has_valid_move(board: Array[Array]) -> bool:
     # Try every adjacent swap; if any creates a match, a move exists.
-    for y in range(H):
-        for x in range(W):
-            for dy, dx in ((0, 1), (1, 0)):
-                if in_bounds(y+dy, x+dx):
-                    swap(board, (y, x), (y+dy, x+dx))
-                    ok = bool(find_matches(board))
-                    swap(board, (y, x), (y+dy, x+dx))   # swap back
-                    if ok: return True
-    return False
+    for y in H:
+        for x in W:
+            for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
+                var nx := x + d.x
+                var ny := y + d.y
+                if in_bounds(ny, nx):
+                    swap_cells(board, Vector2i(x, y), Vector2i(nx, ny))
+                    var ok := not find_matches(board).is_empty()
+                    swap_cells(board, Vector2i(x, y), Vector2i(nx, ny))  # swap back
+                    if ok:
+                        return true
+    return false
 # If not has_valid_move(board): reshuffle existing pieces (keep counts) until a move exists
 # AND find_matches(board) is empty (a reshuffle must not hand out free matches), or end the
 # level, depending on your rules. Cap the attempts and fall back to a fresh board.
@@ -66,10 +72,10 @@ def has_valid_move(board):
 
 Reward chains so deep setups feel great:
 
-```python
-def score_for(matches, chain):
-    base = len(matches) * 10
-    return base * chain            # linear in chain; or base * 2**(chain-1) for exponential
+```gdscript
+func score_for(matches: Array, chain: int) -> int:
+    var base := matches.size() * 10
+    return base * chain            # linear in chain; or base * int(pow(2, chain - 1)) for exponential
 # Bonus for larger single matches (4 = line-clear piece, 5 = color bomb, etc.) is a common
 # layer on top — special pieces created by 4+/5+ matches add strategy.
 ```
@@ -79,17 +85,18 @@ def score_for(matches, chain):
 A different rule family: the player pushes blocks; the goal is to place blocks on targets.
 Resolution is a legality check, not a cascade.
 
-```python
-def try_push(board, player, dir):
-    ahead  = player + dir
-    beyond = player + dir * 2
-    if is_wall(board, ahead): return False
+```gdscript
+func try_push(board: Array[Array], player: Vector2i, dir: Vector2i) -> bool:
+    var ahead := player + dir
+    var beyond := player + dir * 2
+    if is_wall(board, ahead):
+        return false
     if is_block(board, ahead):
         if is_wall(board, beyond) or is_block(board, beyond):
-            return False                       # can't push two blocks or into a wall
+            return false                       # can't push two blocks or into a wall
         move_block(board, ahead, beyond)
     move_player(board, player, ahead)
-    return True
+    return true
 # Win when every target cell holds a block. Undo is essential — sokoban is unforgiving.
 # Detect dead states (a block pushed into a corner that isn't a target) to hint a restart.
 ```

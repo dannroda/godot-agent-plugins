@@ -94,7 +94,7 @@ func _physics_process(delta: float) -> void:
     # ... set velocity ...
     move_and_slide()
     for i in get_slide_collision_count():
-        var other := get_slide_collision(i).get_collider()
+        var other := get_slide_collision(i).get_collider() as Node
         if other and other.is_in_group("enemies"):
             take_damage(1)
 ```

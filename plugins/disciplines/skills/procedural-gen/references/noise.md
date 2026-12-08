@@ -28,15 +28,18 @@ Real terrain mixes large landforms with small detail. Sum octaves: each octave
 multiplies frequency by **lacunarity** (commonly 2.0) and amplitude by **gain**
 (a.k.a. persistence, commonly 0.5).
 
-```python
-def fbm(noise, x, y, octaves=5, lacunarity=2.0, gain=0.5):
-    total, amp, freq, norm = 0.0, 1.0, 1.0, 0.0
-    for _ in range(octaves):
-        total += amp * noise(x * freq, y * freq)
-        norm  += amp
-        amp   *= gain
-        freq  *= lacunarity
-    return total / norm        # same range as noise(); pass a -1..1 noise as (n + 1) / 2
+```gdscript
+static func fbm(noise: FastNoiseLite, x: float, y: float, octaves: int = 5, lacunarity: float = 2.0, gain: float = 0.5) -> float:
+    var total := 0.0
+    var amp := 1.0
+    var freq := 1.0
+    var norm := 0.0
+    for _i in octaves:
+        total += amp * noise.get_noise_2d(x * freq, y * freq)
+        norm += amp
+        amp *= gain
+        freq *= lacunarity
+    return total / norm        # same range as get_noise_2d(); map -1..1 as (n + 1.0) * 0.5
 ```
 
 To keep octaves independent (avoid correlation artifacts near the origin), give
@@ -61,17 +64,17 @@ keep a fudge factor near 1.0 (`pow(e * 1.2, exponent)`).
 One noise value bands the map; two decorrelated values give variety. Sample
 **elevation** and **moisture** from different seeds, then table-lookup:
 
-```python
-def biome(e, m):
-    if e < 0.10: return "OCEAN"
-    if e < 0.12: return "BEACH"
+```gdscript
+static func biome(e: float, m: float) -> StringName:
+    if e < 0.10: return &"OCEAN"
+    if e < 0.12: return &"BEACH"
     if e > 0.80:
-        return "SNOW" if m > 0.5 else "TUNDRA"
+        return &"SNOW" if m > 0.5 else &"TUNDRA"
     if e > 0.60:
-        return "TAIGA" if m > 0.66 else "SHRUBLAND"
-    if m < 0.16: return "DESERT"
-    if m < 0.50: return "GRASSLAND"
-    return "FOREST"
+        return &"TAIGA" if m > 0.66 else &"SHRUBLAND"
+    if m < 0.16: return &"DESERT"
+    if m < 0.50: return &"GRASSLAND"
+    return &"FOREST"
 # These thresholds are starting points — every generator needs its own tuning.
 ```
 
@@ -80,10 +83,10 @@ def biome(e, m):
 To force water at the map borders, blend the elevation toward a distance-based
 shape. With `nx, ny` in `-1..+1` from center:
 
-```python
+```gdscript
 # Square-bump distance: 0 at center, ~1 at edges.
-d = 1 - (1 - nx*nx) * (1 - ny*ny)
-e = lerp(e, 1 - d, mix)        # mix=0 -> original; mix~0.5 -> island
+var d: float = 1.0 - (1.0 - nx * nx) * (1.0 - ny * ny)
+e = lerpf(e, 1.0 - d, mix_amount)   # mix_amount=0 -> original; ~0.5 -> island
 ```
 
 Round islands: `d = min(1, (nx*nx + ny*ny) / sqrt(2))`. Apply island shaping only

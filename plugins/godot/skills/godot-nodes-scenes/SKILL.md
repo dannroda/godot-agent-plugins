@@ -4,7 +4,8 @@ description: >
   Godot 4.7 scene-tree structure: reusable .tscn scenes, instantiate(), autoloads and a checker
   for broken res:// paths and uids. Use when spawning bullets or enemies, or on "Node not found",
   "previously freed instance" or scenes broken after files moved, even if the user only says the
-  project broke. Not for GDScript syntax (`godot-gdscript`) or signals (`godot-signals-groups`).
+  project broke. Not for GDScript syntax (`godot-gdscript`), signals (`godot-signals-groups`), or
+  project-wide scene/node architecture (`godot-architecture`).
 ---
 
 # Godot Nodes & Scenes (4.x)

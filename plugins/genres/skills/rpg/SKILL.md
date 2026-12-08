@@ -1,7 +1,7 @@
 ---
 name: rpg
 description: >
-  Designs RPG progression and combat numbers in any engine: stats with a modifier stack, XP
+  Designs RPG progression and combat numbers in Godot 4 (GDScript): stats with a modifier stack, XP
   curves, damage formulas, items and equipment (slots, rarity, affixes) and quests. Use for a JRPG
   or Diablo-style looter, or stats wrong after unequipping. Pair with `save-systems` to save
   characters and inventory. Not for crafting and carry weight (`survival-crafting`) or dialogue
@@ -65,20 +65,33 @@ Round once at the end of the damage formula. Sum percentage modifiers of the sam
 
 ## Pattern 1: base stats plus a modifier stack
 
-```python
-# Pseudocode. Base attributes are the only stored truth; derived stats are recomputed.
-def stat(actor, name):
-    flat = sum(m.value for m in actor.mods if m.stat == name and m.kind == "flat")
-    pct  = sum(m.value for m in actor.mods if m.stat == name and m.kind == "pct")
-    more = product(1 + m.value for m in actor.mods if m.stat == name and m.kind == "more")
-    return clamp((actor.base[name] + flat) * (1 + pct) * more, *LIMITS[name])
+```gdscript
+# Base attributes are the only stored truth; derived stats are recomputed.
+func compute_stat(actor: Dictionary, stat_name: StringName) -> float:
+    var flat := 0.0
+    var pct := 0.0
+    var more := 1.0
+    for m: Dictionary in actor["mods"]:
+        if m["stat"] != stat_name:
+            continue
+        match m["kind"]:
+            &"flat": flat += float(m["value"])
+            &"pct":  pct += float(m["value"])
+            &"more": more *= (1.0 + float(m["value"]))
+    var base_val := float(actor["base"][stat_name])
+    var limits: Vector2 = LIMITS[stat_name]
+    return clampf((base_val + flat) * (1.0 + pct) * more, limits.x, limits.y)
 
-def equip(actor, item):
-    for m in item.mods:
-        actor.mods.append(Mod(m.stat, m.kind, m.value, source=item.instance_id))
+func equip(actor: Dictionary, item: Dictionary) -> void:
+    for m: Dictionary in item["mods"]:
+        var mod := m.duplicate()
+        mod["source"] = item["instance_id"]
+        (actor["mods"] as Array).append(mod)
 
-def unequip(actor, item):
-    actor.mods = [m for m in actor.mods if m.source != item.instance_id]   # exactly that item
+func unequip(actor: Dictionary, item: Dictionary) -> void:
+    var id: Variant = item["instance_id"]
+    actor["mods"] = (actor["mods"] as Array).filter(func(m: Dictionary) -> bool:
+        return m["source"] != id)                    # remove only this item's modifiers
 ```
 
 When max HP changes, decide whether current HP keeps its value or its ratio, and apply the

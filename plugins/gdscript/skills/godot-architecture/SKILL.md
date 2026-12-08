@@ -1,6 +1,6 @@
 ---
 name: "godot-architecture"
-description: "Use when starting or structuring a Godot 4 project or system: where code/data should live; Node vs Resource vs RefCounted vs Object (lifecycle, leaks, shared-resource traps); scenes vs scripts; scene inheritance vs instancing vs components; editable children, scene-unique % nodes, owner; SOLID for nodes and scripts; folders, naming, layers, spawning, data-driven content, saves and mods."
+description: "Use when starting or structuring a Godot 4 project or system: where code/data should live; Node vs Resource vs RefCounted vs Object (lifecycle, leaks, shared-resource traps); scenes vs scripts; scene inheritance vs instancing vs components; editable children, scene-unique % nodes, owner; SOLID for nodes and scripts; folders, naming, layers, spawning, data-driven content, saves and mods. For basic scene/node APIs see `godot-nodes-scenes`."
 ---
 
 # Godot 4 Architecture

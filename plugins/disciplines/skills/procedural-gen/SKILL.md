@@ -1,7 +1,7 @@
 ---
 name: procedural-gen
 description: >
-  Engine-neutral procedural generation in Python with Godot mappings: seeded RNG,
+  Procedural generation in Godot 4 (GDScript): seeded RNG,
   dungeon layouts, wave function collapse, noise terrain and loot tables. Use for a dungeon
   generator, WFC or Perlin terrain, or seeds that give different maps. Not for roguelike run
   structure (`roguelike`), deckbuilders (`card-game`) or painting tiles (`godot-tilemap`).
@@ -44,104 +44,105 @@ result (`game-ai`), hand-paced levels (`level-design`).
 
 ### 1. Seeded RNG
 
-```python
-import random
-rng = random.Random(seed)        # a dedicated instance, never the module-level random.*
-room_count = rng.randint(5, 12)
-sub = random.Random(rng.getrandbits(64))   # derive a child stream per system or per chunk
+```gdscript
+func make_rng(seed_val: int) -> RandomNumberGenerator:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = seed_val              # dedicated instance, never global randi()/seed()
+    return rng
+
+func derive_rng(parent: RandomNumberGenerator, salt: String) -> RandomNumberGenerator:
+    var sub := RandomNumberGenerator.new()
+    sub.seed = hash(str(parent.randi(), ":", salt))
+    return sub
 ```
 
-In Godot 4.7: `var rng := RandomNumberGenerator.new(); rng.seed = s` (save
-`rng.state` to resume mid-sequence). Don't call the global `seed()` for generation: it seeds the
-one generator every other script's `randi()` also draws from. Derive child seeds per
-system (layout, loot, decoration) so adding a decoration roll does not reshuffle the layout.
+Save `rng.state` to resume mid-sequence. Never call global `seed()` for generation: it seeds the
+one generator every other script's `randi()` also draws from. Derive child RNGs per system
+(layout, loot, decoration) so adding a decoration roll does not reshuffle the layout.
 
-### 2. A PRNG whose sequence you own
+### 2. Reproducible seeds across updates
 
-```python
-class SplitMix64:
-    """Tiny PRNG whose sequence you own: same seed, same numbers, on every version."""
-    MASK = (1 << 64) - 1
+```gdscript
+# Store a child seed per system and pin expected outputs in a headless test
+# if a refactor must not change shared/daily seeds.
+class SeededStream:
+    var state: int
 
-    def __init__(self, seed: int):
-        self.state = seed & self.MASK
+    func _init(seed_val: int) -> void:
+        state = seed_val & 0xFFFFFFFF
 
-    def next_u64(self) -> int:
-        self.state = (self.state + 0x9E3779B97F4A7C15) & self.MASK
-        z = self.state
-        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & self.MASK
-        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & self.MASK
-        return z ^ (z >> 31)
+    func next_u32() -> int:
+        # 32-bit LCG masked to 0xFFFFFFFF stays non-negative in GDScript's signed 64-bit int.
+        state = (state * 1664525 + 1013904223) & 0xFFFFFFFF
+        return state
 
-    def below(self, n: int) -> int:            # 0 <= result < n, without modulo bias
-        limit = self.MASK - (self.MASK + 1) % n
-        while (x := self.next_u64()) > limit:
-            pass
+    func below(n: int) -> int:            # 0 <= result < n, without modulo bias
+        var limit: int = 0x100000000 - (0x100000000 % n)
+        var x := next_u32()
+        while x >= limit:
+            x = next_u32()
         return x % n
-
-# Pin the first outputs in a test so a refactor cannot change every shared seed.
-rng = SplitMix64(0)
-assert [rng.next_u64() for _ in range(3)] == [
-    0xE220A8397B1DCDAF, 0x6E789E6AA1B965F4, 0x06C45D188009454F]
 ```
 
-Use it when seeds must survive engine, runtime or library updates (daily challenges, seed-only
-saves, cross-platform shared seeds). Port the same arithmetic to C# with `ulong` or to GDScript
-with care: GDScript `int` is a signed 64-bit value, so mask shifts and compare as unsigned.
+Use a dedicated PRNG like this (or save the generated grid itself) when seeds must survive
+engine updates (daily challenges, seed-only saves, cross-platform shared seeds). Keeping values
+masked to `0xFFFFFFFF` avoids signed 64-bit overflow differences in GDScript.
 
 ### 3. Weighted drop table
 
-```python
-def weighted_pick(rng, table):           # table: list of (item, weight); weights are relative
-    total = sum(w for _, w in table)
-    roll = rng.uniform(0, total)
-    upto = 0.0
-    for item, w in table:
-        upto += w
-        if roll < upto:
-            return item
-    return next(i for i, w in reversed(table) if w > 0)  # roll == total (float edge)
+```gdscript
+# table: Array of { "item": StringName, "weight": float }
+func weighted_pick(rng: RandomNumberGenerator, table: Array[Dictionary]) -> StringName:
+    var weights := PackedFloat32Array()
+    for entry: Dictionary in table:
+        weights.append(float(entry["weight"]))
+    var idx := rng.rand_weighted(weights)
+    return table[idx]["item"] if idx >= 0 else StringName()
 ```
 
-Built-ins do the same: Python `rng.choices(items, weights)`, Godot
-`rng.rand_weighted(PackedFloat32Array(weights))` (returns an index). Pure rolls produce streaks;
-for a guaranteed rate use a bag or pity timer (`references/dungeon-generation.md`).
+`RandomNumberGenerator.rand_weighted()` handles total-weight summing and float edge cases. Pure
+rolls produce streaks; for a guaranteed rate use a bag or pity timer
+(`references/dungeon-generation.md`).
 
 ### 4. Seed sweep (determinism, connectivity, distribution)
 
-```python
-import hashlib, json, random, statistics
-
-def sweep(generate, seeds=range(200), spawn=None):
-    """generate(rng) -> grid (0 wall, 1 floor, solid border). Prints and returns a report."""
-    bad, ratios, digests = [], [], set()
-    for seed in seeds:
-        grid = generate(random.Random(seed))
-        if grid != generate(random.Random(seed)):
-            bad.append((seed, "not deterministic"))
+```gdscript
+# Run inside a headless SceneTree test (godot-gdscript-headless-testing).
+static func sweep(generate: Callable, seeds: int = 200) -> Dictionary:
+    var bad: Array[Array] = []
+    var ratios: Array[float] = []
+    var digests := {}
+    for s in seeds:
+        var grid: Array = generate.call(make_rng(s))
+        if grid != generate.call(make_rng(s)):
+            bad.append([s, "not deterministic"])
             continue
-        floor = [(x, y) for y, row in enumerate(grid) for x, v in enumerate(row) if v]
-        if not floor:
-            bad.append((seed, "no floor"))
+        var floor_cells: Array[Vector2i] = []
+        for y in grid.size():
+            var row: Array = grid[y]
+            for x in row.size():
+                if int(row[x]) != 0:
+                    floor_cells.append(Vector2i(x, y))
+        if floor_cells.is_empty():
+            bad.append([s, "no floor"])
             continue
-        start = spawn(grid) if spawn else floor[0]
-        if len(reachable_floor(grid, start)) != len(floor):   # from dungeon-generation.md
-            bad.append((seed, "unreachable floor"))
-        ratios.append(len(floor) / (len(grid) * len(grid[0])))
-        digests.add(hashlib.sha1(json.dumps(grid).encode()).hexdigest())
-    report = {"seeds": len(seeds), "failure_count": len(bad), "failures": bad[:10],
-              "distinct_maps": len(digests),
-              "floor_ratio": (min(ratios), statistics.median(ratios), max(ratios)) if ratios else None}
+        if reachable_floor(grid, floor_cells[0]).size() != floor_cells.size():
+            bad.append([s, "unreachable floor"])
+        ratios.append(float(floor_cells.size()) / float(grid.size() * (grid[0] as Array).size()))
+        digests[JSON.stringify(grid).sha1_text()] = true
+    var report := {
+        "seeds": seeds,
+        "failure_count": bad.size(),
+        "failures": bad.slice(0, 10),
+        "distinct_maps": digests.size(),
+    }
     print(report)
     return report
-
-# report = sweep(lambda rng: drunkard(40, 30, rng)); raise SystemExit(report["failure_count"] > 0)
 ```
 
-Run it twice in separate processes and compare the digests too: that catches hash-randomized
-set order and other per-process state that a same-process rerun cannot see. Add the checks your
-game needs (spawn not in a hazard, exit reachable, key before its door) as more `bad.append`
-lines.
+Run it in a fresh headless Godot process too: that catches reliance on global state or unsorted
+`Dictionary` iteration order. Add the checks your game needs (spawn not in a hazard, exit
+reachable, key before its door) as more `bad.append` lines.
 
 ## Check it
 
@@ -184,7 +185,7 @@ lines.
 
 - `references/dungeon-generation.md`: read when implementing rooms and corridors, BSP,
   drunkard's walk or cellular caves, wave function collapse, the `reachable_floor` flood fill,
-  or bag and pity distributions. Its Python is tested by the repo.
+  or bag and pity distributions in GDScript.
 - `references/noise.md`: read when building terrain or biomes: frequency, octaves,
   redistribution, ridges and terraces, two-field biome lookup, island shaping, scatter
   placement, and seamless wraparound.

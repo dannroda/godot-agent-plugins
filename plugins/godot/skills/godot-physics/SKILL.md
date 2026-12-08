@@ -107,7 +107,7 @@ Call it from `_physics_process`; space-state data is only valid during the physi
 extends SceneTree
 
 func _initialize() -> void:
-    var level: Node = load("res://levels/test_arena.tscn").instantiate()
+    var level: Node = (load("res://levels/test_arena.tscn") as PackedScene).instantiate()
     root.add_child(level)
     for _i in 3:
         await physics_frame                      # overlap lists update once per step
@@ -142,9 +142,9 @@ assertion.
   ran. Read in `_physics_process`; call `force_raycast_update()` after moving it in the
   same tick.
 - **Fast objects tunnel** through thin walls → enable `continuous_cd` on the RigidBody
-  (`true` in 3D; in 2D it is an enum: `CCD_MODE_CAST_RAY`, or the more precise
-  `CCD_MODE_CAST_SHAPE`) or sweep with a ray/shape cast. Tuning strategy belongs to
-  `physics-tuning`.
+  (`true` in 3D; in 2D use `CCD_MODE_CAST_RAY` — in Godot 4.7.2 GodotPhysics2D tests,
+  `CCD_MODE_CAST_SHAPE` failed to stop tunnelling) or sweep with a ray/shape cast. Tuning
+  strategy belongs to `physics-tuning`.
 - **"Can't change this state while flushing queries"** → you added/removed bodies or
   shapes inside a physics callback. Use `call_deferred` / `set_deferred`.
 

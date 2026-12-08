@@ -1,7 +1,7 @@
 ---
 name: save-systems
 description: >
-  Engine-neutral save and load with Godot and Python code: what to serialize, slots and autosave,
+  Save and load for Godot 4 in GDScript: what to serialize, slots and autosave,
   atomic writes and versioned migration. Use for save/load or a continue button, or saves that
   corrupt after a crash or break after a patch. Not for
   data assets (`godot-resources`) or genre save screens (`rpg`,
@@ -99,29 +99,38 @@ fails.
 
 ### 3. Versioned load with migration
 
-```python
-SAVE_VERSION = 3
+```gdscript
+const SAVE_VERSION := 3
 
-def load_save(raw_bytes):
-    data = parse(raw_bytes)                  # JSON/binary -> dict
-    v = int(data.get("version", 1))          # no field = the first shipped schema
+func load_versioned_save(path: String) -> Dictionary:
+    var data := load_save(path)              # JSON/binary -> Dictionary
+    if data.is_empty():
+        return {}
+    var v := int(data.get("version", 1))     # no field = the first shipped schema
     if v > SAVE_VERSION:
-        raise NewerSaveError(v)              # save is from a newer build; refuse
-    while v < SAVE_VERSION:                   # apply migrations in order, v -> v+1
-        data = MIGRATIONS[v](data)
+        push_error("Save version %d is newer than supported %d" % [v, SAVE_VERSION])
+        return {}
+    var migrations: Dictionary = {1: migrate_1_to_2, 2: migrate_2_to_3}
+    while v < SAVE_VERSION:                  # apply migrations in order, v -> v+1
+        var fn: Callable = migrations[v]
+        data = fn.call(data)
         v += 1
         data["version"] = v
-    validate(data)                            # check required keys / ranges
-    return data
+    return data if validate_save(data) else {}
 
 # Each migration is a pure function from one version's shape to the next.
-def migrate_1_to_2(d):
-    d["flags"] = {k: True for k in d.pop("completed_quests", [])}  # list -> set-map
+func migrate_1_to_2(d: Dictionary) -> Dictionary:
+    var flags := {}
+    for k: String in d.get("completed_quests", []):
+        flags[k] = true
+    d.erase("completed_quests")
+    d["flags"] = flags                       # array -> set-map
     return d
-def migrate_2_to_3(d):
-    d.setdefault("difficulty", "normal")      # new field: old saves get the default
+
+func migrate_2_to_3(d: Dictionary) -> Dictionary:
+    if not d.has("difficulty"):
+        d["difficulty"] = "normal"           # new field: old saves get the default
     return d
-MIGRATIONS = {1: migrate_1_to_2, 2: migrate_2_to_3}
 ```
 
 Keep every migration forever; deleting one strands every save of that version.

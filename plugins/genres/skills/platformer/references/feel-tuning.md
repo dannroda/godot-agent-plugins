@@ -1,6 +1,6 @@
 # Platformer feel tuning (depth)
 
-Depth behind `SKILL.md`. Engine-neutral pseudocode; the math is standard kinematics. Tune by
+Depth behind `SKILL.md` in GDScript; the math is standard kinematics. Tune by
 outcome (tiles of height, seconds to apex), then read off the physics values with
 `scripts/jump_tuner.py`.
 
@@ -43,10 +43,10 @@ These formulas describe continuous motion. A game integrates in steps, and the u
 Fixed-tick physics keeps the error the same on every machine (tune by eye and accept it). To hit
 the designed height exactly, apply half the gravity before the move and half after:
 
-```python
-velocity.y += 0.5 * g * dt
-position.y += velocity.y * dt       # or move_and_slide() / CharacterController.Move here
-velocity.y += 0.5 * g * dt
+```gdscript
+velocity.y += 0.5 * g * delta
+move_and_slide()
+velocity.y += 0.5 * g * delta
 ```
 
 ## 2. Variable jump height: the hold (sustain) model
@@ -57,15 +57,15 @@ the hold on release or on a ceiling hit. Tap height then comes from gravity alon
 small (about 25% of a full jump with Celeste's numbers) and the full height depends on the hold
 time as much as on gravity.
 
-```python
+```gdscript
 # On jump: start the hold.
 velocity.y = -LAUNCH_SPEED
-hold_ticks = round(HOLD_TIME * TICK_RATE)        # Celeste: 0.2 s
+hold_ticks = roundi(HOLD_TIME * TICK_RATE)       # Celeste: 0.2 s
 
 # Every tick, after applying gravity:
 if hold_ticks > 0:
-    if jump_held and not hit_ceiling:
-        velocity.y = min(velocity.y, -LAUNCH_SPEED)  # keep rising at launch speed
+    if Input.is_action_pressed("jump") and not is_on_ceiling():
+        velocity.y = minf(velocity.y, -LAUNCH_SPEED)  # keep rising at launch speed
         hold_ticks -= 1
     else:
         hold_ticks = 0                           # release or bonk ends the hold for good
@@ -77,14 +77,14 @@ does not apply directly. Tune hold time for full height and gravity for tap heig
 
 ## 3. Apex hang and fast-fall
 
-```python
+```gdscript
 # Reduced gravity near the apex gives a moment of extra air control ("hang time").
-if abs(velocity.y) < APEX_THRESHOLD and not on_floor:
-    g = g * 0.5
+if absf(velocity.y) < APEX_THRESHOLD and not is_on_floor():
+    g *= 0.5
 
 # Optional fast-fall: holding Down past the apex increases downward gravity.
-if holding_down and velocity.y > 0:
-    g = g * 1.5
+if Input.is_action_pressed("move_down") and velocity.y > 0.0:
+    g *= 1.5
 ```
 
 ## 4. Corner correction (ceiling and ledge nudging)
@@ -92,20 +92,21 @@ if holding_down and velocity.y > 0:
 When a rising jump clips a corner by a pixel or two, players read it as the game being
 "sticky". Nudge them past it instead of stopping the jump dead:
 
-```python
-# On hitting a ceiling while rising, if only the outer 1–4 px are blocked, shift the body
-# sideways into the free space and keep the upward velocity. Test both directions, at the
-# position the body is trying to move to this step.
-if blocked_overhead and velocity.y < 0:
-    target = position + Vector2(0, velocity.y * dt)
-    for offset in (1, 2, 3, 4):                        # smallest nudge first
-        for side in (-1, +1):
-            if free_at(target + Vector2(side * offset, 0)):
+```gdscript
+# On hitting a ceiling while rising, if only the outer 1-4 px are blocked, shift the body
+# sideways into the free space and keep the upward velocity.
+if is_on_ceiling() and velocity.y < 0.0:
+    var step := Vector2(0.0, velocity.y * delta)
+    var nudged := false
+    for offset in [1, 2, 3, 4]:                  # smallest nudge first
+        for side in [-1, 1]:
+            var shift := Vector2(side * offset, 0.0)
+            if not test_move(global_transform.translated(shift), step):
                 position.x += side * offset
-                break                                  # keep rising; don't zero velocity.y
-        else:
-            continue
-        break
+                nudged = true
+                break                            # keep rising; don't zero velocity.y
+        if nudged:
+            break
 ```
 
 Only nudge when the blocked part is a corner, never when the player is under a solid ceiling
@@ -178,15 +179,13 @@ Tune these values in the level's world units. Refreshing air jumps on each wall 
 enables longer climbing routes; not refreshing them makes the existing air-jump budget matter.
 In this example a wall jump itself does **not** spend an air jump.
 
-```python
-# At each fixed tick, before moving. side is current contact; 0 means no wall.
-# Grace windows are tick stamps as in SKILL.md Pattern 1 (X_TICKS = round(X * TICK_RATE));
-# stamps start at NEVER and, with air_jumps_left, persist between ticks.
+```gdscript
+# At each fixed tick, before move_and_slide(). side is current wall contact (-1, 0, +1).
 tick += 1
-steering = tick > steer_lock_until
-if jump_pressed_this_tick:
+var steering := tick > steer_lock_until
+if Input.is_action_just_pressed("jump"):
     last_press_tick = tick
-if on_floor:
+if is_on_floor():
     last_ground_tick = tick
     air_jumps_left = MAX_AIR_JUMPS
     last_wall_tick = NEVER
@@ -198,31 +197,31 @@ elif side != 0 and steering:
 
 # Run normal horizontal steering only when steering is true.
 # After steering, remove only velocity INTO a current wall; retain velocity away.
-if side != 0 and velocity.x * side > 0:
-    velocity.x = 0
+if side != 0 and velocity.x * float(side) > 0.0:
+    velocity.x = 0.0
 
-jumped = False
+var jumped := false
 if tick - last_press_tick <= BUFFER_TICKS:
-    if on_floor or tick - last_ground_tick <= COYOTE_TICKS:        # ground/coyote wins
+    if is_on_floor() or tick - last_ground_tick <= COYOTE_TICKS:        # ground/coyote wins
         velocity.y = jump_velocity
-        jumped = True
-    elif tick - last_wall_tick <= WALL_COYOTE_TICKS and steering:  # then wall, remembered side
-        velocity.x = -wall_side * WALL_KICK_SPEED
-        velocity.y = -sqrt(2 * rise_gravity * WALL_JUMP_HEIGHT)
+        jumped = true
+    elif tick - last_wall_tick <= WALL_COYOTE_TICKS and steering:        # then wall, remembered side
+        velocity.x = -float(wall_side) * WALL_KICK_SPEED
+        velocity.y = -sqrt(2.0 * rise_gravity * WALL_JUMP_HEIGHT)
         steer_lock_until = tick + WALL_STEER_LOCK_TICKS
-        jumped = True
-    elif air_jumps_left > 0:                  # finally air jump
+        jumped = true
+    elif air_jumps_left > 0:                                             # finally air jump
         velocity.y = air_jump_velocity
         air_jumps_left -= 1
-        jumped = True
+        jumped = true
 if jumped:
-    last_press_tick = last_ground_tick = last_wall_tick = NEVER    # consume the press once
+    last_press_tick = NEVER
+    last_ground_tick = NEVER
+    last_wall_tick = NEVER                                               # consume the press once
 
-# Apply the existing variable-height/gravity rules once, then cap wall descent.
-# Keep the cap after gravity so gravity does not immediately exceed it.
-if not on_floor and side != 0 and velocity.y > 0 and input_x * side > 0:
-    velocity.y = min(velocity.y, WALL_SLIDE_MAX_FALL)
-# Move/collide once; refresh contacts for the next tick.
+# Apply variable-height/gravity rules once, then cap wall descent.
+if not is_on_floor() and side != 0 and velocity.y > 0.0 and input_x * float(side) > 0.0:
+    velocity.y = minf(velocity.y, WALL_SLIDE_MAX_FALL)
 ```
 
 The lock prevents normal steering from cancelling the kick on its first frames. It also

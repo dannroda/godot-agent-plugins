@@ -1,6 +1,6 @@
 # Visual novel script model and flow (depth)
 
-Detail behind `SKILL.md`. Engine-neutral pseudocode. Covers the branching data model, route
+Detail behind `SKILL.md` in GDScript. Covers the branching data model, route
 structures, and the save/backlog/skip data a VN needs. For the branching-script runtime
 (Ink/Yarn) defer to `dialogue-systems`; this file is the VN-specific glue.
 
@@ -8,7 +8,7 @@ Contents:
 1. The script data model
 2. Route structures
 3. Flags and variables
-4. Save-anywhere data (Ink, Yarn Spinner, Ren'Py)
+4. Save-anywhere data (Ink, Yarn Spinner, JSON)
 5. Backlog, skip and auto
 6. Presentation conventions
 7. Localization
@@ -48,26 +48,28 @@ distinct routes. Reserve full routes for the moments that matter (e.g. character
 - Evaluate conditions when presenting a choice (to gate/hide options) and when branching (to pick
   a target). Keep all of this in the dialogue runtime's variable store so it saves cleanly.
 
-```python
-# Pseudocode. Ending selection from accumulated state.
-def pick_ending(flags):
-    if flags["affection_alice"] >= 5 and flags["helped_npc"]: return "alice_good"
-    if flags["affection_alice"] >= 5:                          return "alice_neutral"
-    return "solo"
+```gdscript
+# Ending selection from accumulated state.
+func pick_ending(flags: Dictionary) -> StringName:
+    if int(flags.get("affection_alice", 0)) >= 5 and bool(flags.get("helped_npc", false)):
+        return &"alice_good"
+    if int(flags.get("affection_alice", 0)) >= 5:
+        return &"alice_neutral"
+    return &"solo"
 ```
 
 ## 4. Save-anywhere data
 
 A VN save must let the player resume the **exact** line. Persist:
 
-```python
-save = {
+```gdscript
+var save_data := {
     "version": 1,
-    "script_position": script.serialize_position(),   # knot + line index (from the runtime)
-    "variables": dict(flags),                          # all story flags/counters
-    "seen_text": list(seen_line_ids),                  # for skip-read-only + completion %
-    "history": recent_backlog[-200:],                  # optional: restore the backlog
-    "scene": {"bg": current_bg, "chars": visible_chars, "music": current_track},
+    "script_position": script.serialize_position(),  # knot + line index (from the runtime)
+    "variables": flags.duplicate(true),              # all story flags/counters
+    "seen_text": seen_line_ids.keys(),               # for skip-read-only + completion %
+    "history": recent_backlog.slice(-200),           # optional: restore the backlog
+    "scene": { "bg": current_bg, "chars": visible_chars, "music": current_track },
 }
 ```
 
@@ -79,9 +81,7 @@ What the runtime can restore decides how precise "save anywhere" can be:
   (the dialogue runner exposes it) and restart that node, but its FAQ states that the
   specific line inside a node cannot be saved or restored. Keep nodes short, put a node boundary
   wherever a save may happen, or record the last line ID and fast-forward to it on load.
-- **Ren'Py:** saving and loading at any line is built in (a save records the start of the
-  current statement). Declare story flags with `default`, which is always saved; `define` is for
-  constants.
+- **JSON graph runner (`dialogue-systems`):** save `current_node_id` and `vars` directly.
 
 Add a `version` and a migration path so old saves survive script edits (see `save-systems`).
 Editing a line that a save points at is the usual way old saves break; give lines stable IDs.

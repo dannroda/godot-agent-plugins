@@ -46,7 +46,7 @@ func _seed_game_rngs() -> void:
 
 ## Seed per-instance generators. Runs on node_added, before the node's _ready.
 func _seed_node(n: Node) -> void:
-	var rng = n.get("rng")  # change the property name if your nodes use another one
+	var rng: Variant = n.get("rng")  # change the property name if your nodes use another one
 	if rng is RandomNumberGenerator:
 		node_rngs += 1
 		rng.seed = SEED + 100 + node_rngs
@@ -127,7 +127,7 @@ func _on_window_input(e: InputEvent) -> void:
 func _load_session() -> void:
 	var f := FileAccess.open(session.path_join("events.bin"), FileAccess.READ)
 	while f.get_position() < f.get_length():
-		var e = f.get_var(true)
+		var e: Variant = f.get_var(true)
 		if e == null:  # the game was killed mid-write: keep what was saved
 			push_warning("[replay] events.bin is truncated after %d events" % replay.size())
 			break

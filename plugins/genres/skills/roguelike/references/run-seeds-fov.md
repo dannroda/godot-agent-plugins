@@ -1,6 +1,6 @@
 # Roguelike floors, seeds, FOV and run state (depth)
 
-Depth behind `SKILL.md`. Engine-neutral pseudocode. The generation algorithms themselves
+Depth behind `SKILL.md` in GDScript. The generation algorithms themselves
 (rooms and corridors, BSP, cellular caves, drunkard's walk, WFC, noise) and loot-table
 mechanics belong to `procedural-gen`; this file covers what a roguelike demands of their
 output.
@@ -18,15 +18,21 @@ Contents:
 Run these on every generated floor and regenerate (with the next sub-seed) on failure. Log the
 failure rate in a batch run: above a few percent, fix the generator instead.
 
-```python
-def accept(floor):
-    reached = flood_fill(floor, floor.start)              # 4- or 8-way, as movement allows
-    if floor.stairs_down not in reached: return False
-    if any(cell not in reached for cell in floor.floor_cells): return False   # or carve/fill
-    if any(dist(floor.start, m.pos) < SAFE_START for m in floor.monsters): return False
-    for key, door in floor.locks:                         # every key reachable without its door
-        if key.pos not in flood_fill(floor, floor.start, blocked=door): return False
-    return True
+```gdscript
+func accept_floor(floor: Dictionary) -> bool:
+    var reached := flood_fill(floor, floor["start"])      # 4- or 8-way, as movement allows
+    if not reached.has(floor["stairs_down"]):
+        return false
+    for cell: Vector2i in floor["floor_cells"]:
+        if not reached.has(cell):
+            return false                                  # or carve/keep largest region
+    for m: Dictionary in floor["monsters"]:
+        if (floor["start"] as Vector2i).distance_to(m["pos"] as Vector2i) < SAFE_START:
+            return false
+    for lock: Dictionary in floor["locks"]:               # every key reachable without its door
+        if not flood_fill(floor, floor["start"], lock["door"]).has(lock["key_pos"]):
+            return false
+    return true
 ```
 
 A `SAFE_START` of 6-8 tiles keeps the first turn from being a death. On caves, keeping only
@@ -34,15 +40,24 @@ the largest connected region is the cheap way to satisfy the "every floor cell r
 
 ## 2. Seeds and RNG streams
 
-```python
-def sub_seed(run_seed, *parts):                           # stable across processes and platforms
-    data = repr((run_seed,) + parts).encode()
-    return int.from_bytes(hashlib.blake2b(data, digest_size=8).digest(), "little")
+```gdscript
+static func sub_seed(run_seed: Variant, parts: Array) -> int:   # stable across processes/platforms
+    var ctx := HashingContext.new()
+    ctx.start(HashingContext.HASH_SHA256)
+    ctx.update(JSON.stringify([run_seed, parts]).to_utf8_buffer())
+    var digest := ctx.finish()
+    return int(digest.decode_u64(0) & 0x7FFFFFFFFFFFFFFF)
 
-map_rng    = Rng(sub_seed(run_seed, "map", depth))       # floor layout
-spawn_rng  = Rng(sub_seed(run_seed, "spawn", depth))     # monsters and items placed at gen time
-combat_rng = Rng(sub_seed(run_seed, "combat"))           # hits and damage; consumed by play
-loot_rng   = Rng(sub_seed(run_seed, "loot"))             # drops; consumed by play
+func make_run_rngs(run_seed: int, depth: int) -> Dictionary:
+    var map_rng := RandomNumberGenerator.new()
+    map_rng.seed = sub_seed(run_seed, ["map", depth])     # floor layout
+    var spawn_rng := RandomNumberGenerator.new()
+    spawn_rng.seed = sub_seed(run_seed, ["spawn", depth]) # monsters and items at gen time
+    var combat_rng := RandomNumberGenerator.new()
+    combat_rng.seed = sub_seed(run_seed, ["combat"])      # hits and damage; consumed by play
+    var loot_rng := RandomNumberGenerator.new()
+    loot_rng.seed = sub_seed(run_seed, ["loot"])          # drops; consumed by play
+    return {"map": map_rng, "spawn": spawn_rng, "combat": combat_rng, "loot": loot_rng}
 ```
 
 Floor N then depends only on the seed and N, not on how many attacks happened on floors 1 to
@@ -59,23 +74,32 @@ octants, tiles shown if they touch the visible slope range) is fast but breaks s
 visible only if its **centre** lies inside the visible slope range; a **wall** tile is visible
 if any part of it does.
 
-```python
-# Pseudocode. Scan each of the 4 quadrants (N, E, S, W) row by row, moving away from the origin.
-# Slopes are col/depth; keep them as exact fractions (rationals), not floats, so the edge
-# tests do not wobble. (depth, col) is mapped to (x, y) per quadrant by a small transform.
-def scan(quadrant, depth, start, end):           # first call: depth=1, start=-1, end=+1
-    prev_wall = None
-    for col in range(round_half_up(depth * start), round_half_down(depth * end) + 1):
-        wall = is_wall(quadrant, depth, col)
-        centre_inside = depth * start <= col <= depth * end
+```gdscript
+# Scan each of the 4 quadrants (N, E, S, W) row by row, moving away from the origin.
+# Slopes are num/den exact rationals (Vector2i(num, den)), not floats, so edges do not wobble.
+static func _slope(num: int, den: int) -> Vector2i:
+    return Vector2i(num, den)
+
+static func _round_half_up(depth: int, slope: Vector2i) -> int:
+    return floori((float(depth * slope.x) / float(slope.y)) + 0.5)
+
+static func _round_half_down(depth: int, slope: Vector2i) -> int:
+    return ceili((float(depth * slope.x) / float(slope.y)) - 0.5)
+
+func scan(quadrant: int, depth: int, start: Vector2i, end: Vector2i) -> void:
+    # First call: depth = 1, start = Vector2i(-1, 1), end = Vector2i(1, 1)
+    var prev_wall := -1                          # -1 = unset, 0 = false, 1 = true
+    for col in range(_round_half_up(depth, start), _round_half_down(depth, end) + 1):
+        var wall := is_wall(quadrant, depth, col)
+        var centre_inside := depth * start.x * end.y <= col * start.y * end.y and col * start.y * end.y <= depth * end.x * start.y
         if wall or centre_inside:
             mark_visible(quadrant, depth, col)
-        if prev_wall is True and not wall:        # leaving a wall: narrow the start
-            start = Fraction(2 * col - 1, 2 * depth)
-        if prev_wall is False and wall:           # hitting a wall: scan the gap before it
-            scan(quadrant, depth + 1, start, Fraction(2 * col - 1, 2 * depth))
-        prev_wall = wall
-    if prev_wall is False:                        # row ended on floor: continue outward
+        if prev_wall == 1 and not wall:          # leaving a wall: narrow the start
+            start = _slope(2 * col - 1, 2 * depth)
+        if prev_wall == 0 and wall:              # hitting a wall: scan the gap before it
+            scan(quadrant, depth + 1, start, _slope(2 * col - 1, 2 * depth))
+        prev_wall = 1 if wall else 0
+    if prev_wall == 0:                           # row ended on floor: continue outward
         scan(quadrant, depth + 1, start, end)
 ```
 
@@ -95,15 +119,21 @@ B sees A. This version passes that test; classic recursive shadowcasting does no
 Give each floor a threat budget that grows with depth and spend it from the depth-filtered
 monster list, instead of rolling a fixed monster count:
 
-```python
-budget = BASE_THREAT + THREAT_PER_DEPTH * depth
+```gdscript
+var budget: int = BASE_THREAT + THREAT_PER_DEPTH * depth
 while budget > 0:
-    choices = [m for m in MONSTERS if m.min_depth <= depth and m.threat <= budget]
-    if not choices: break
-    if spawn_rng.random() < OUT_OF_DEPTH_CHANCE:          # rare spike, e.g. 0.05
-        choices = [m for m in MONSTERS if m.min_depth <= depth + 3] or choices
-    m = weighted_pick(choices, spawn_rng)                 # table mechanics: procedural-gen
-    place(m); budget -= m.threat
+    var choices := MONSTERS.filter(func(m: Dictionary) -> bool:
+        return int(m["min_depth"]) <= depth and int(m["threat"]) <= budget)
+    if choices.is_empty():
+        break
+    if spawn_rng.randf() < OUT_OF_DEPTH_CHANCE:           # rare spike, e.g. 0.05
+        var ood := MONSTERS.filter(func(m: Dictionary) -> bool:
+            return int(m["min_depth"]) <= depth + 3)
+        if not ood.is_empty():
+            choices = ood
+    var m: Dictionary = weighted_pick(choices, spawn_rng) # table mechanics: procedural-gen
+    place_monster(m)
+    budget -= int(m["threat"])
 ```
 
 The budget keeps density readable at every depth, and the out-of-depth roll creates the
@@ -114,12 +144,19 @@ budget so loot does not shrink when a floor rolls tough monsters.
 
 Shuffle unidentified appearances per run so knowledge from the last run does not carry over:
 
-```python
-looks = ["murky", "fizzing", "violet", "smoky", "golden", "oily"]
-id_rng = Rng(sub_seed(run_seed, "id"))
-id_rng.shuffle(looks)
-appearance = dict(zip(POTION_KINDS, looks))               # e.g. healing -> "violet" this run
-known = set()                                             # kinds identified so far this run
+```gdscript
+var looks: Array[String] = ["murky", "fizzing", "violet", "smoky", "golden", "oily"]
+var id_rng := RandomNumberGenerator.new()
+id_rng.seed = sub_seed(run_seed, ["id"])
+for i in range(looks.size() - 1, 0, -1):                  # seeded Fisher-Yates (not Array.shuffle)
+    var j := id_rng.randi_range(0, i)
+    var tmp := looks[i]
+    looks[i] = looks[j]
+    looks[j] = tmp
+var appearance := {}                                      # e.g. &"healing" -> "violet" this run
+for i in POTION_KINDS.size():
+    appearance[POTION_KINDS[i]] = looks[i]
+var known := {}                                           # kinds identified so far this run
 ```
 
 Using an item, a scroll of identify or a shop price can reveal its kind. Give at least one

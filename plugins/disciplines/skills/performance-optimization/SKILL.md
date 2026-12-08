@@ -3,8 +3,9 @@ name: performance-optimization
 description: >
   Finds and fixes game frame-rate problems by measurement in Godot: CPU- vs
   GPU-bound, then the biggest fix (draw calls, pooling, per-frame allocations). Use for low FPS, stutter, a
-  first-use hitch, or requests to optimize or profile. Not for build size,
-  physics jitter (`physics-tuning`) or network lag (`godot-multiplayer`).
+  first-use hitch, or requests to optimize or profile. Not for before/after benchmark harnesses
+  (`godot-performance`), build size, physics jitter (`physics-tuning`) or network lag
+  (`godot-multiplayer`).
 ---
 
 # Performance optimization

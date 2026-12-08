@@ -1,7 +1,7 @@
 ---
 name: card-game
 description: >
-  Designs card games and deckbuilders in any engine: cards as data with one effect interpreter,
+  Designs card games and deckbuilders in Godot 4 (GDScript): cards as data with one effect interpreter,
   deck zones, a trigger stack and seeded shuffles. Use for a Slay the Spire- or Balatro-like or a
   TCG, or cards that duplicate or streaky shuffles. Pair with the engine skill for card data and
   hand UI (`godot-resources`, `godot-ui-control`). Not for grid
@@ -83,31 +83,37 @@ card game a planning puzzle rather than a guess. Copy the idea, never the cards.
 
 ## Pattern 1: zones, draw and play
 
-```python
-# Pseudocode. One zone per card instance; moving = remove from one list, append to another.
-def draw(player, n):
-    for _ in range(n):
-        if not player.draw_pile:
-            if not player.discard:
-                return on_empty_draw(player)    # deck-out loss, fatigue, or simply stop
-            player.draw_pile = player.discard; player.discard = []
-            shuffle(player.draw_pile, player.rng)            # seeded Fisher-Yates (refs §6)
-        card = player.draw_pile.pop()
-        if len(player.hand) >= HAND_CAP:
-            move(card, to=player.discard); log("burned", card)   # define overdraw explicitly
+```gdscript
+# One zone per card instance; moving = erase from one Array, append to another.
+func draw(player: Dictionary, n: int) -> void:
+    var draw_pile: Array = player["draw_pile"]
+    var discard: Array = player["discard"]
+    var hand: Array = player["hand"]
+    for _i in n:
+        if draw_pile.is_empty():
+            if discard.is_empty():
+                on_empty_draw(player)            # deck-out loss, fatigue, or simply stop
+                return
+            draw_pile.append_array(discard)
+            discard.clear()
+            shuffle_cards(draw_pile, player["rng"])   # seeded Fisher-Yates (refs §6)
+        var card: Dictionary = draw_pile.pop_back()
+        if hand.size() >= HAND_CAP:
+            discard.append(card)
+            print("burned ", card["id"])         # define overdraw explicitly
         else:
-            player.hand.append(card)
+            hand.append(card)
 
-def play(card, player, targets):
-    if player.energy < cost(card) or not legal(card, targets):
-        return False                                         # nothing changed yet
-    player.energy -= cost(card)
-    move(card, frm=player.hand, to=player.limbo)             # in play while resolving
-    for op in card.ops:
-        push_effect(op, Ctx(player, card, targets))
-    resolve_stack()                                          # refs §2
-    move(card, frm=player.limbo, to=destination(card))       # discard, exhaust, board
-    return True
+func play(card: Dictionary, player: Dictionary, targets: Array) -> bool:
+    if int(player["energy"]) < card_cost(card) or not is_legal(card, targets):
+        return false                             # nothing changed yet
+    player["energy"] = int(player["energy"]) - card_cost(card)
+    move_card(card, player["hand"], player["limbo"])  # in play while resolving
+    for op: Dictionary in card["ops"]:
+        push_effect(op, {"player": player, "card": card, "targets": targets})
+    resolve_stack()                              # refs §2
+    move_card(card, player["limbo"], destination_zone(card, player))
+    return true
 ```
 
 Holding the card in a "limbo" zone while it resolves keeps a draw effect from reshuffling the

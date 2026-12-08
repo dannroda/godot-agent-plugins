@@ -1,6 +1,6 @@
 {
   "name": "shaders",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Non-trivial Godot 4.6+ shaders: coordinate spaces, custom light(), color spaces, normal maps, procedural shapes, vertex effects, post-processing, ray marching. Engine facts compile-checked on 4.6, 4.7 and 4.8.",
   "author": {
     "name": "Daniel Rodriguez Aires"

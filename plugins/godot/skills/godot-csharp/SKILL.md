@@ -107,7 +107,8 @@ public partial class Health : Node
 ```csharp
 public partial class Spawner : Node2D
 {
-    private static readonly PackedScene Bullet = GD.Load<PackedScene>("res://bullet.tscn");
+    // Avoid static Resource fields in C# (they leak at exit and break assembly reload).
+    [Export] public PackedScene Bullet { get; set; }
 
     public void Shoot(Vector2 at)
     {

@@ -1,7 +1,7 @@
 # FPS shooting model and feel (depth)
 
-Detail behind `SKILL.md`. Engine-neutral pseudocode. For the camera/character body and the
-raycast/physics APIs, defer to your engine 3D + physics skill; this file is the shooter glue.
+Detail behind `SKILL.md` in GDScript. For the camera/character body and the
+raycast/physics APIs, defer to `godot-3d-essentials` and `godot-physics`; this file is the shooter glue.
 
 Contents:
 1. Hitscan versus projectile
@@ -29,17 +29,24 @@ at long range without falloff.
 
 ## 2. Hitscan shot
 
-```python
-# Pseudocode. Cast from the camera along its forward vector; the first hit takes damage.
-origin    = camera.world_position
-direction = camera.forward
-direction = apply_spread(direction, current_spread)     # see §4
-hit = raycast(origin, direction, max_dist=RANGE, mask=SHOOTABLE, exclude=[shooter])
-if hit:
-    dmg = base_damage * falloff(hit.distance)           # see §3
-    if hit.is_head: dmg *= HEADSHOT_MULT                # e.g. 2.0
-    hit.actor.take_damage(dmg)
-    spawn_impact_fx(hit.point, hit.normal)              # decal + particles = feedback
+```gdscript
+# Cast from the camera along its forward vector (-basis.z in Godot); first hit takes damage.
+func fire_hitscan(camera: Camera3D, shooter: CollisionObject3D) -> void:
+    var origin := camera.global_position
+    var dir := apply_spread(-camera.global_basis.z, current_spread)  # see §4
+    var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * RANGE, SHOOTABLE_MASK)
+    query.exclude = [shooter.get_rid()]
+    query.collide_with_areas = true              # hit hitboxes built from Area3D
+    var hit := camera.get_world_3d().direct_space_state.intersect_ray(query)
+    if not hit.is_empty():
+        var dist := origin.distance_to(hit["position"] as Vector3)
+        var dmg := base_damage * falloff(dist)   # see §3
+        var collider := hit["collider"] as Node
+        if collider and collider.is_in_group("head_hitbox"):
+            dmg *= HEADSHOT_MULT                 # e.g. 2.0
+        if collider and collider.has_method("take_damage"):
+            collider.call("take_damage", dmg)
+        spawn_impact_fx(hit["position"] as Vector3, hit["normal"] as Vector3)
 ```
 
 Engine query details that silently drop hits (check these before tuning anything):
@@ -55,13 +62,15 @@ muzzle to that point, so cover directly in front of the gun still blocks the bul
 
 ## 3. Damage falloff (range limiting for hitscan)
 
-```python
+```gdscript
 # Full damage up to a near distance, then lerp down to a floor by a far distance.
-def falloff(d, near=20.0, far=60.0, min_mult=0.4):
-    if d <= near: return 1.0
-    if d >= far:  return min_mult
-    t = (d - near) / (far - near)
-    return lerp(1.0, min_mult, t)
+func falloff(d: float, near_dist: float = 20.0, far_dist: float = 60.0, min_mult: float = 0.4) -> float:
+    if d <= near_dist:
+        return 1.0
+    if d >= far_dist:
+        return min_mult
+    var t := (d - near_dist) / (far_dist - near_dist)
+    return lerpf(1.0, min_mult, t)
 ```
 
 ## 4. Spread and recoil
@@ -71,25 +80,28 @@ def falloff(d, near=20.0, far=60.0, min_mult=0.4):
 - **Recoil** is a (often patterned) camera kick. A *fixed* pattern is learnable and skill-based;
   pure random recoil feels bad. Recover toward the original aim over time.
 
-```python
+```gdscript
 # Spread: a random direction inside a cone whose half-angle = spread_rad.
 # Picking yaw and pitch independently fills a square, not a cone (corners reach 1.41x spread).
-def apply_spread(dir, spread_rad):
-    r     = spread_rad * sqrt(rng.float01())   # sqrt -> hits uniform over the disc
-    theta = rng.float01() * TAU                # drop the sqrt for a centre-weighted pattern
-    return rotate(dir, yaw=r * cos(theta), pitch=r * sin(theta))
+func apply_spread(dir: Vector3, spread_rad: float, rng: RandomNumberGenerator) -> Vector3:
+    var r := spread_rad * sqrt(rng.randf())      # sqrt -> hits uniform over the disc
+    var theta := rng.randf() * TAU               # drop sqrt for a centre-weighted pattern
+    var basis := Basis.looking_at(dir, Vector3.UP)
+    return (basis * Vector3(r * cos(theta), r * sin(theta), -1.0)).normalized()
 
 # Keep recoil as an offset on top of the player's look, so recovery never fights the mouse.
-def on_fire():
-    recoil_offset += recoil_pattern[min(shot_index, len(recoil_pattern) - 1)]  # learnable kick
+func on_fire() -> void:
+    recoil_offset += recoil_pattern[mini(shot_index, recoil_pattern.size() - 1)]
     shot_index += 1
-    current_spread = min(current_spread + SPREAD_PER_SHOT, MAX_SPREAD)
-def tick(dt):
-    current_spread = max(BASE_SPREAD, current_spread - SPREAD_RECOVER * dt)
-    recoil_offset  = move_toward(recoil_offset, 0.0, RECOIL_RECOVER * dt)
-    if time_since_last_shot > PATTERN_RESET: shot_index = 0     # pattern restarts per burst
-    # look_pitch comes only from mouse/stick input; positive = up here, check your engine's sign.
-    camera.pitch = clamp(look_pitch + recoil_offset, -MAX_PITCH, MAX_PITCH)   # e.g. ±89°
+    current_spread = minf(current_spread + SPREAD_PER_SHOT, MAX_SPREAD)
+
+func tick_weapon(dt: float) -> void:
+    current_spread = maxf(BASE_SPREAD, current_spread - SPREAD_RECOVER * dt)
+    recoil_offset = move_toward(recoil_offset, 0.0, RECOIL_RECOVER * dt)
+    if time_since_last_shot > PATTERN_RESET:
+        shot_index = 0                           # pattern restarts per burst
+    # look_pitch comes only from mouse/stick input; clamp to +/-89 deg.
+    camera.rotation.x = clampf(look_pitch + recoil_offset, -MAX_PITCH, MAX_PITCH)
 ```
 
 ## 5. Time-to-kill (TTK) — the master balance lever

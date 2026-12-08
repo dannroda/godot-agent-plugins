@@ -1,6 +1,6 @@
 ---
 name: "trailer-music"
-description: "Use when a game trailer's music will come from outside: an external generator such as the Gemini app, Suno or Udio, or a track the user supplies. Writes the request, then builds a beat grid from the audio, checks it by ear and finds impacts for godot-trailer cut points. Needs ffmpeg and Python. To synthesize simple music locally, use game-music."
+description: "Use when a game trailer's music will come from outside: an external generator such as the Gemini app, Suno or Udio, or a track the user supplies. Writes the request, then builds a beat grid from the audio, checks it by ear and finds impacts for `godot-trailer` cut points. Needs ffmpeg and Python. To synthesize simple music locally, use `game-music`."
 ---
 
 # Trailer music
@@ -92,7 +92,7 @@ Use `music.analysis.json` when building `shots.md` in `godot-trailer`:
 
 1. Verify waveforms and detected peaks:
    ```bash
-   ffmpeg -y -i trailer/music.wav -lavfi "showwavespic=s=1200x200:colors=cyan" trailer/wave.png
+   ffmpeg -y -i trailer/music.mp3 -lavfi "showwavespic=s=1200x200:colors=cyan" trailer/wave.png
    ```
 2. Check that the audio ends cleanly without abrupt clicks or unexpected mid-bar cuts.
 3. Follow the mixing and loudness checks in `godot-capture`.

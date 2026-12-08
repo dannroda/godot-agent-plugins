@@ -1,6 +1,6 @@
 # Tower defense balancing and pathing (depth)
 
-Math and structures behind `SKILL.md`. Engine-neutral pseudocode. The numbers are starting
+Math and structures behind `SKILL.md` in GDScript. The numbers are starting
 points; tune against playtests. For pathfinding internals defer to `game-ai`.
 
 Contents:
@@ -24,24 +24,26 @@ Three common approaches:
 - **Flow field:** precompute one direction per tile pointing toward the goal; every enemy reads
   it. Scales to huge crowds (one computation for all enemies) — see `game-ai`.
 
-```python
-# Waypoint following (pseudocode). Spend this step's whole move distance, carrying any
-# leftover past a waypoint, so fast enemies don't lose time at corners or overshoot them.
-def update_enemy(e, dt):
-    remaining = e.speed * dt
-    while remaining > 0:
-        target = path[e.wp_index]
-        to_go  = distance(e.pos, target)
+```gdscript
+# Waypoint following: spend this step's whole move distance, carrying any leftover
+# past a waypoint so fast enemies don't lose time at corners or overshoot them.
+func update_enemy(e: Dictionary, path: PackedVector2Array, dt: float) -> void:
+    var remaining: float = float(e["speed"]) * dt
+    while remaining > 0.0:
+        var idx: int = int(e["wp_index"])
+        var target: Vector2 = path[idx]
+        var pos: Vector2 = e["pos"]
+        var to_go := pos.distance_to(target)
         if to_go > remaining:
-            e.pos = move_toward(e.pos, target, remaining)
-            e.progress += remaining
+            e["pos"] = pos.move_toward(target, remaining)
+            e["progress"] = float(e["progress"]) + remaining
             return
-        e.pos = target                     # reached this waypoint exactly
-        e.progress += to_go
+        e["pos"] = target                        # reached this waypoint exactly
+        e["progress"] = float(e["progress"]) + to_go
         remaining -= to_go
-        e.wp_index += 1
-        if e.wp_index >= len(path):
-            leak(e)                        # reached the goal: cost the player a life
+        e["wp_index"] = idx + 1
+        if int(e["wp_index"]) >= path.size():
+            leak(e)                              # reached the goal: cost the player a life
             return
 ```
 
@@ -68,16 +70,26 @@ Expose a per-tower targeting priority; it changes optimal play more than raw sta
 | Strongest | highest current/max HP | focus tanks |
 | Weakest | lowest HP | last-hit / efficiency |
 
-```python
-# Pseudocode. Filter to in-range, then pick by mode.
-def acquire_target(tower, enemies, mode):
-    in_range = [e for e in enemies if distance(tower.pos, e.pos) <= tower.range]
-    if not in_range: return None
-    if mode == "first":    return max(in_range, key=lambda e: e.progress)
-    if mode == "last":     return min(in_range, key=lambda e: e.progress)
-    if mode == "closest":  return min(in_range, key=lambda e: distance(tower.pos, e.pos))
-    if mode == "strongest":return max(in_range, key=lambda e: e.hp)
-    if mode == "weakest":  return min(in_range, key=lambda e: e.hp)
+```gdscript
+# Filter to in-range, then pick by mode.
+func acquire_target(tower_pos: Vector2, tower_range: float, enemies: Array[Dictionary], mode: StringName) -> Dictionary:
+    var best: Dictionary = {}
+    var best_score := 0.0
+    for e: Dictionary in enemies:
+        var dist := tower_pos.distance_to(e["pos"] as Vector2)
+        if dist > tower_range:
+            continue
+        var score := 0.0
+        match mode:
+            &"first":     score = -float(e["progress"])
+            &"last":      score = float(e["progress"])
+            &"closest":   score = dist
+            &"strongest": score = -float(e["hp"])
+            &"weakest":   score = float(e["hp"])
+        if best.is_empty() or score < best_score:
+            best = e
+            best_score = score
+    return best
 ```
 
 ## 3. DPS and "can this lane hold?"
@@ -95,10 +107,10 @@ shoot one target at a time unless it has splash/multi-shot).
 
 ## 4. Enemy scaling across waves
 
-```python
-# Pseudocode. Scale HP (and sometimes count/speed) so towers must be upgraded, not just spammed.
-def wave_enemy_hp(base_hp, wave, growth=1.15):
-    return int(base_hp * (growth ** wave))     # geometric HP growth
+```gdscript
+# Scale HP (and sometimes count/speed) so towers must be upgraded, not just spammed.
+func wave_enemy_hp(base_hp: float, wave: int, growth: float = 1.15) -> int:
+    return int(base_hp * pow(growth, float(wave)))  # geometric HP growth
 
 # Mix enemy types so one tower build can't answer everything:
 #   fast/low-HP (rush slows), armored (counters low-damage rapid fire),

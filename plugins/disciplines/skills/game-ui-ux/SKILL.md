@@ -58,7 +58,7 @@ logic (`dialogue-systems`), rebinding screens' input logic (`input-systems`), UI
 ```gdscript
 # Godot 4.7. Anchor the score to a corner; an HBoxContainer spaces the hearts.
 func _ready() -> void:
-    $Score.set_anchors_preset(Control.PRESET_TOP_LEFT)
+    $Score.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
     for i in lives:
         $Hearts.add_child(make_heart())
 ```

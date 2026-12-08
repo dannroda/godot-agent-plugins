@@ -1,6 +1,6 @@
 ---
 name: "godot-patterns"
-description: "Use when implementing or refactoring gameplay systems in Godot 4: state machines (FSM), strategies, components (health/hitbox/hurtbox), spawners/factories, object pools, builders and config objects, commands (input, AI, buffering, queues, undo/redo, replays). Triggers: giant match/if-elif, boolean flags, enum state, weapon types, deep inheritance, copy-pasted spawn code, bullet pooling, undo. Signals/EventBus/autoloads/services live in godot-communication."
+description: "Use when implementing or refactoring gameplay systems in Godot 4: state machines (FSM), strategies, components (health/hitbox/hurtbox), spawners/factories, object pools, builders and config objects, commands (input, AI, buffering, queues, undo/redo, replays). Triggers: giant match/if-elif, boolean flags, enum state, weapon types, deep inheritance, copy-pasted spawn code, bullet pooling, undo. Signals/EventBus/autoloads/services live in `godot-communication`."
 ---
 
 # Godot 4 Gameplay Patterns

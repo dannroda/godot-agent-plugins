@@ -2,9 +2,9 @@
 
 One folder per feature, `features/<slug>/` in the docs folder. `design.md` comes first and is often all a feature has. `implementation.md` and `testing.md` are added when the feature first gets code (or when the user asks). Text in *italics* is guidance; don't copy it. Leave out any section that doesn't apply.
 
-- `references/design.md`(#designmd-the-feature-note)
-- `references/implementation.md`(#implementationmd-once-code-exists)
-- `references/testing.md`(#testingmd-once-code-exists)
+- [design.md](#designmd-the-feature-note)
+- [implementation.md](#implementationmd-once-code-exists)
+- [testing.md](#testingmd-once-code-exists)
 
 ## design.md: the feature note
 

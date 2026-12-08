@@ -1,6 +1,6 @@
 ---
 name: "gdextension-cpp"
-description: "Use when writing a Godot 4 GDExtension in C++ with godot-cpp: starting the project (godot-cpp 10 and api_version, SCons or CMake, the .gdextension file, entry symbol), registering classes, methods, properties, signals, enums, static and virtual methods that GDScript overrides, Ref and memnew, engine singletons, overriding _process and _ready, doc XML, hot reload, and testing the extension headless. Builds and exports are in gdextension-build, crashes and review in gdextension-debug, wrapping a C or C++ library in gdextension-wrap-library."
+description: "Use when writing a Godot 4 GDExtension in C++ with godot-cpp: starting the project (godot-cpp 10 and api_version, SCons or CMake, the .gdextension file, entry symbol), registering classes, methods, properties, signals, enums, static and virtual methods that GDScript overrides, Ref and memnew, engine singletons, overriding _process and _ready, doc XML, hot reload, and testing the extension headless. Builds and exports are in `gdextension-build`, crashes and review in `gdextension-debug`, wrapping a C or C++ library in `gdextension-wrap-library`."
 ---
 
 # GDExtension in C++
@@ -198,7 +198,7 @@ With the harness tools, `test_extension` runs these tests with its own copy of t
 ```gdscript
 extends RefCounted
 
-func test_speed(t) -> void:
+func test_speed(t: Variant) -> void:
 	var n := MyNode.new()
 	n.speed = 50.0
 	t.check(n.get_speed() == 50.0, "speed setter")

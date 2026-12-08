@@ -1,6 +1,6 @@
 ---
 name: "godot-debugging"
-description: "Use when a Godot 4 game misbehaves and the cause isn't obvious: reproducing a bug headlessly from a terminal, reading errors and stack traces, the game's log files, players' crash reports, leaked and orphan nodes, collision and navigation overlays, breakpoints from the command line, and bisecting a regression. GDScript and scenes; for C++ extensions see gdextension-debug, for slowness see godot-performance."
+description: "Use when a Godot 4 game misbehaves and the cause isn't obvious: reproducing a bug headlessly from a terminal, reading errors and stack traces, the game's log files, players' crash reports, leaked and orphan nodes, collision and navigation overlays, breakpoints from the command line, and bisecting a regression. GDScript and scenes; for C++ extensions see `gdextension-debug`, for slowness see `godot-performance`."
 ---
 
 # Debugging a Godot 4 game

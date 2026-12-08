@@ -1,6 +1,6 @@
 ---
 name: "godot-gdd"
-description: "Use when checking a game design document (GDD) against a Godot project, finding what's built, partial, missing or undecided, or making an explainer video that walks through the design using real game footage. Reports evidence for each claim and doesn't change the game or the design."
+description: "Use when checking a game design document (GDD) against a Godot project, finding what's built, partial, missing or undecided, or making an explainer video that walks through the design using real game footage. Reports evidence for each claim and doesn't change the game or the design. To write or update the GDD itself, use `game-docs`."
 ---
 
 # Godot GDD

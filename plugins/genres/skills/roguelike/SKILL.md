@@ -1,7 +1,7 @@
 ---
 name: roguelike
 description: >
-  Designs run-based roguelikes and roguelites in any engine: run structure, permadeath,
+  Designs run-based roguelikes and roguelites in Godot 4 (GDScript): run structure, permadeath,
   meta-progression, seeded and daily runs, turn order and symmetric field of view. Use for
   NetHack- or Hades-style games, or runs that feel cheap. Pair with `procedural-gen` for dungeon
   generation and `save-systems` for run vs meta saves. Not for roguelike deckbuilders
@@ -65,17 +65,19 @@ action genre skill (`platformer`, `fps-shooter`) for moment-to-moment control.
 
 ## Pattern 1: energy scheduler
 
-```python
-# Pseudocode. Actors gain energy each time unit and act when they have enough.
-TURN_COST = 100
-def next_actor(actors):
-    while True:
-        for a in actors:                 # 1) serve anyone already ready, in a stable order
-            if a.energy >= TURN_COST:
-                a.energy -= TURN_COST    #    or the chosen action's cost
+```gdscript
+# Actors gain energy each time unit and act when they have enough.
+const TURN_COST := 100
+
+func next_actor(actors: Array[Dictionary]) -> Dictionary:
+    while true:
+        for a: Dictionary in actors:             # 1) serve anyone already ready, in a stable order
+            if int(a["energy"]) >= TURN_COST:
+                a["energy"] = int(a["energy"]) - TURN_COST
                 return a
-        for a in actors:                 # 2) nobody ready: advance time for everyone at once
-            a.energy += a.speed          #    100 = normal, 200 = hasted, 50 = slowed
+        for a: Dictionary in actors:             # 2) nobody ready: advance time for everyone at once
+            a["energy"] = int(a["energy"]) + int(a["speed"])   # 100 = normal, 200 = hasted, 50 = slowed
+    return {}
 ```
 
 Grant energy in its own pass. Adding it inside the loop that returns the first ready actor

@@ -1,7 +1,7 @@
 ---
 name: platformer
 description: >
-  Designs 2D platformers in any engine: jump feel (coyote time, jump buffering, variable height,
+  Designs 2D platformers in Godot 4 (GDScript): jump feel (coyote time, jump buffering, variable height,
   fall gravity, corner correction), wall jumps, hazards, checkpoints and one-way platforms. Use
   for a Mario- or Celeste-like, or a jump that feels floaty or laggy. Pair with the engine skill
   (`godot-2d-movement`). Not for generic input buffering
@@ -79,31 +79,32 @@ Count grace windows in whole ticks at the fixed rate. A float countdown such as
 `timer -= dt; if timer > 0` silently loses a tick at some rates (0.1 s at 50 Hz gives 4 ticks,
 not 5), so the feel changes with the tick rate. Tick stamps avoid that.
 
-```python
-# Pseudocode at the fixed tick. y points DOWN. Constants come from jump_tuner.py.
-COYOTE_TICKS = round(COYOTE_TIME * TICK_RATE)     # 0.1 s at 60 Hz -> 6
-BUFFER_TICKS = round(JUMP_BUFFER * TICK_RATE)     # 0.12 s at 60 Hz -> 7
-NEVER = -10**9                                     # initial value of both stamps
+```gdscript
+# Inside _physics_process(delta) on CharacterBody2D (y points DOWN). Constants from jump_tuner.py.
+const COYOTE_TICKS := roundi(COYOTE_TIME * TICK_RATE)     # 0.1 s at 60 Hz -> 6
+const BUFFER_TICKS := roundi(JUMP_BUFFER * TICK_RATE)     # 0.12 s at 60 Hz -> 7
+const NEVER := -1000000000                                # initial value of both stamps
 
 tick += 1
-if on_floor and velocity.y >= 0:
-    last_ground_tick = tick                        # refresh only while standing, not rising
-if jump_pressed_this_tick:
+if is_on_floor() and velocity.y >= 0.0:
+    last_ground_tick = tick                               # refresh only while standing, not rising
+if Input.is_action_just_pressed("jump"):
     last_press_tick = tick
 
 if tick - last_press_tick <= BUFFER_TICKS and tick - last_ground_tick <= COYOTE_TICKS:
-    velocity.y = JUMP_VELOCITY                     # negative = up
-    last_press_tick = last_ground_tick = NEVER     # consume both: no second jump from coyote
-    if not jump_held:                              # buffered press already released: short hop
+    velocity.y = JUMP_VELOCITY                            # negative = up
+    last_press_tick = NEVER
+    last_ground_tick = NEVER                              # consume both: no second jump from coyote
+    if not Input.is_action_pressed("jump"):               # buffered press already released: short hop
         velocity.y *= JUMP_CUT
-elif jump_released_this_tick and velocity.y < 0:   # not on the jump tick: cut already applied
-    velocity.y *= JUMP_CUT                         # 0.4-0.6; only while rising
+elif Input.is_action_just_released("jump") and velocity.y < 0.0:
+    velocity.y *= JUMP_CUT                                # 0.4-0.6; only while rising
 
-g = FALL_GRAVITY if velocity.y > 0 else RISE_GRAVITY
-if jump_held and abs(velocity.y) < APEX_THRESHOLD:
-    g *= APEX_HANG                                 # 0.5
-velocity.y = min(velocity.y + g * dt, MAX_FALL_SPEED)
-# then move and collide once; on a ceiling hit try corner correction (refs §4), else zero vy
+var g := FALL_GRAVITY if velocity.y > 0.0 else RISE_GRAVITY
+if Input.is_action_pressed("jump") and absf(velocity.y) < APEX_THRESHOLD:
+    g *= APEX_HANG                                        # 0.5
+velocity.y = minf(velocity.y + g * delta, MAX_FALL_SPEED)
+# then move_and_slide(); on a ceiling hit try corner correction (refs §4), else zero velocity.y
 ```
 
 Variable height has three common models. Use the release cut above by default: it is one line

@@ -28,19 +28,19 @@ Write each migration as a **pure function** `vN -> vN+1` and apply them in order
 This keeps any version reachable to current with small, testable steps — never a
 giant "convert anything to latest" function.
 
-```python
-SAVE_VERSION = 4
+```gdscript
+const SAVE_VERSION := 4
 
-MIGRATIONS = {
-    1: migrate_1_to_2,   # added "flags" map
-    2: migrate_2_to_3,   # split "name" into first/last
-    3: migrate_3_to_4,   # inventory items gained a "durability" field
-}
-
-def upgrade(data):
-    v = data.get("version", 1)
+func upgrade_save(data: Dictionary) -> Dictionary:
+    var migrations: Dictionary = {
+        1: migrate_1_to_2,   # added "flags" map
+        2: migrate_2_to_3,   # split "name" into first/last
+        3: migrate_3_to_4,   # inventory items gained a "durability" field
+    }
+    var v := int(data.get("version", 1))
     while v < SAVE_VERSION:
-        data = MIGRATIONS[v](data)
+        var fn: Callable = migrations[v]
+        data = fn.call(data)
         v += 1
         data["version"] = v
     return data

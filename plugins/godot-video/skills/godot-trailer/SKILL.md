@@ -1,6 +1,6 @@
 ---
 name: "godot-trailer"
-description: "Use when cutting a trailer or short promo for a Godot game from real gameplay: choosing the hook, writing a shot list, recording repeatable takes, editing to music, end card, and a test with someone who hasn't seen the game. Not for full feature tours; see godot-gamedev for development films."
+description: "Use when cutting a trailer or short promo for a Godot game from real gameplay: choosing the hook, writing a shot list, recording repeatable takes, editing to music, end card, and a test with someone who hasn't seen the game. Not for full feature tours; see `godot-gamedev` for development films."
 ---
 
 # Godot trailer

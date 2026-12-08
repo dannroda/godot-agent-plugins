@@ -1,6 +1,6 @@
 ---
 name: "gdextension-debug"
-description: "Use when a Godot 4 C++ GDExtension doesn't load, crashes, leaks or misbehaves, or when reviewing godot-cpp code: what each load error means, getting a readable backtrace (debug_symbols, addr2line, gdb), leaked ObjectDB instances and Ref cycles, wrong-thread errors, code that runs in the editor, and a review checklist. Writing the extension is in gdextension-cpp, builds in gdextension-build."
+description: "Use when a Godot 4 C++ GDExtension doesn't load, crashes, leaks or misbehaves, or when reviewing godot-cpp code: what each load error means, getting a readable backtrace (debug_symbols, addr2line, gdb), leaked ObjectDB instances and Ref cycles, wrong-thread errors, code that runs in the editor, and a review checklist. Writing the extension is in `gdextension-cpp`, builds in `gdextension-build`."
 ---
 
 # Debug and review a GDExtension

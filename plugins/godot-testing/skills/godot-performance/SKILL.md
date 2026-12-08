@@ -1,6 +1,6 @@
 ---
 name: "godot-performance"
-description: "Use when checking whether a change made a Godot 4 game slower or heavier, or measuring a scene: frame time, GPU time, script time, draw calls, primitives, nodes, memory, before and after comparisons, FPS caps that hide problems, and noisy timings. Not a guide to optimizing; it tells you what changed."
+description: "Use when checking whether a change made a Godot 4 game slower or heavier, or measuring a scene: frame time, GPU time, script time, draw calls, primitives, nodes, memory, before and after comparisons, FPS caps that hide problems, and noisy timings. Not a guide to optimizing; it tells you what changed. For diagnosing and fixing bottlenecks, see `performance-optimization`."
 ---
 
 # Godot performance

@@ -1,6 +1,6 @@
 # RPG stats, combat, and quests (depth)
 
-Formulas and data shapes behind `SKILL.md`. Engine-neutral pseudocode. Treat every number
+Formulas and data shapes behind `SKILL.md` in GDScript. Treat every number
 as a starting point to tune against playtests, not a law.
 
 Contents:
@@ -17,19 +17,19 @@ Separate **base** attributes from **derived** combat stats so a single attribute
 ripples predictably, and keep **modifiers** in their own layer so buffs/equipment are
 reversible without corrupting base values.
 
-```python
+```gdscript
 # Base attributes (what leveling/allocation changes)
-base = { "STR": 10, "AGI": 10, "INT": 10, "VIT": 10 }
+var base := { "STR": 10, "AGI": 10, "INT": 10, "VIT": 10 }
 
 # Derived stats are pure functions of base (+ modifiers). Recompute; never store as truth.
-def derive(base, mods):
-    s = sum_layers(base, mods)                  # base + flat + percent modifiers
+func derive_stats(p_base: Dictionary, mods: Array[Dictionary]) -> Dictionary:
+    var s := sum_layers(p_base, mods)                # base + flat + percent modifiers
     return {
-        "max_hp":  20 + s["VIT"] * 8,
-        "attack":  s["STR"] * 2,
-        "defense": s["VIT"] * 1 + s["AGI"] * 0.5,
-        "crit":    min(0.05 + s["AGI"] * 0.005, 0.50),   # cap it
-        "speed":   s["AGI"],
+        "max_hp":  20 + float(s["VIT"]) * 8.0,
+        "attack":  float(s["STR"]) * 2.0,
+        "defense": float(s["VIT"]) + float(s["AGI"]) * 0.5,
+        "crit":    minf(0.05 + float(s["AGI"]) * 0.005, 0.50),  # cap it
+        "speed":   float(s["AGI"]),
     }
 ```
 
@@ -45,19 +45,21 @@ effect id) so removing it removes exactly that one.
 
 Two common families — pick one and stay consistent:
 
-```python
+```gdscript
 # (a) Subtractive: defense flatly reduces damage. Simple; high defense can trivialize hits.
-dmg = max(1, attacker.attack - defender.defense)        # floor at 1 so nothing is immune
+var dmg: float = maxf(1.0, atk_stat - def_stat)         # floor at 1 so nothing is immune
 
 # (b) Ratio/mitigation: defense gives diminishing % reduction. Scales smoothly to high numbers.
-mitigation = defender.defense / (defender.defense + K)  # K ~ 100: defense == K halves damage
-dmg = attacker.attack * (1 - mitigation)                # same as attack * K / (defense + K)
+const K := 100.0                                       # defense == K halves damage
+var mitigation: float = def_stat / (def_stat + K)
+dmg = atk_stat * (1.0 - mitigation)                    # same as atk_stat * K / (def_stat + K)
 
-# Layer on: random variance (±10%), crit multiplier, and type effectiveness.
-dmg *= rng.range(0.9, 1.1)
-if is_crit: dmg *= 1.5
-dmg *= type_multiplier(attacker.element, defender.element)   # 0.5 / 1.0 / 2.0
-dmg = max(1, round(dmg))                                # round once, at the very end
+# Layer on: random variance (+/-10%), crit multiplier, and type effectiveness.
+dmg *= rng.randf_range(0.9, 1.1)
+if is_crit:
+    dmg *= 1.5
+dmg *= type_multiplier(attacker_elem, defender_elem)   # 0.5 / 1.0 / 2.0
+var final_dmg := maxi(1, roundi(dmg))                  # round once, at the very end
 ```
 
 Subtractive feels "tactical" at low numbers; ratio scales better for big late-game values.
@@ -68,15 +70,17 @@ result depend on the order the multipliers are applied.
 
 XP-to-next-level shapes the whole pace. Three common curves:
 
-```python
-# Linear-ish (gentle):     next = base * level
-# Quadratic (classic JRPG):next = base * level^2
-# Exponential (steep):     next = base * growth^level     # growth ~1.2–1.5
+```gdscript
+# Linear-ish (gentle):      next = base * level
+# Quadratic (classic JRPG): next = base * level^2
+# Exponential (steep):      next = base * growth^level   # growth ~1.2-1.5
 
-def xp_to_next(level, base=100, kind="quadratic", growth=1.3):
-    if kind == "linear":      return base * level
-    if kind == "quadratic":   return base * level * level
-    if kind == "exponential": return int(base * (growth ** level))
+func xp_to_next(level: int, base: int = 100, kind: StringName = &"quadratic", growth: float = 1.3) -> int:
+    match kind:
+        &"linear":      return base * level
+        &"quadratic":   return base * level * level
+        &"exponential": return int(float(base) * pow(growth, float(level)))
+    return base * level
 ```
 
 Guidance: keep early levels fast (reward in minutes) and stretch later ones. Grant stat gains
@@ -95,29 +99,29 @@ ATB ("active time battle") is a hybrid: a gauge fills by `speed`; when full, the
 
 ## 5. Inventory and equipment data
 
-```python
-# Items are data, not code. Define them as resources/assets (see godot-resources)
+```gdscript
+# Items are data, not code. Define them as custom Resources (see godot-resources)
 # and reference by id.
-item = {
-    "id": "iron_sword", "name": "Iron Sword", "slot": "weapon",
-    "stackable": False, "max_stack": 1,
-    "modifiers": [ {"stat": "STR", "kind": "flat", "value": 3} ],
+var item := {
+    "id": &"iron_sword", "name": "Iron Sword", "slot": &"weapon",
+    "stackable": false, "max_stack": 1,
+    "modifiers": [{ "stat": &"STR", "kind": &"flat", "value": 3 }],
     "value": 50,
 }
-# Inventory = list of (item_id, count). Equipment = slot -> item_id.
+# Inventory = Array of { "id": StringName, "count": int }. Equipment = slot -> item_id.
 # Equipping applies the item's modifiers (push); unequipping removes them (pop).
 ```
 
 ## 6. Quest state model
 
-```python
+```gdscript
 # A quest is a small state machine with objectives. Persist its state in the save.
-quest = {
-    "id": "missing_cat", "state": "available",   # available -> active -> complete -> turned_in
-    "objectives": [ {"id": "find_cat", "done": False, "count": 0, "needed": 1} ],
-    "rewards": { "xp": 150, "gold": 30, "items": ["iron_sword"] },
+var quest := {
+    "id": &"missing_cat", "state": &"available",  # available -> active -> complete -> turned_in
+    "objectives": [{ "id": &"find_cat", "done": false, "count": 0, "needed": 1 }],
+    "rewards": { "xp": 150, "gold": 30, "items": [&"iron_sword"] },
 }
-# Game events (kill, pickup, talk) update matching objectives; when all done, state=complete.
+# Game events (kill, pickup, talk) update matching objectives; when all done, state = &"complete".
 # Dialogue conditions read quest state; turning in grants rewards and advances dependent quests.
 ```
 

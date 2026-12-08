@@ -1,6 +1,6 @@
 ---
 name: "gdextension-wrap-library"
-description: "Use when exposing an existing C or C++ library (an audio, physics, networking or SDK library like FMOD or Steamworks) to Godot 4 through a godot-cpp GDExtension: designing the wrapper classes, owning native handles, translating errors, linking statically or dynamically per platform, shipping the library's own shared files ([dependencies], rpath), callbacks that arrive on the library's threads, and C++ exceptions. Builds the basics from gdextension-cpp and gdextension-build."
+description: "Use when exposing an existing C or C++ library (an audio, physics, networking or SDK library like FMOD or Steamworks) to Godot 4 through a godot-cpp GDExtension: designing the wrapper classes, owning native handles, translating errors, linking statically or dynamically per platform, shipping the library's own shared files ([dependencies], rpath), callbacks that arrive on the library's threads, and C++ exceptions. Builds the basics from `gdextension-cpp` and `gdextension-build`."
 ---
 
 # Wrap a C or C++ library

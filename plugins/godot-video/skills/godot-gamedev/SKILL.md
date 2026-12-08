@@ -1,6 +1,6 @@
 ---
 name: "godot-gamedev"
-description: "Use when making a development film, devlog or code walkthrough video of a Godot game: choosing the systems to teach, pairing each short code excerpt with the visible behavior it causes, recording evidence shots, and scripting narration. For a promo, use godot-trailer; for comparing a design document with the game, use godot-gdd."
+description: "Use when making a development film, devlog or code walkthrough video of a Godot game: choosing the systems to teach, pairing each short code excerpt with the visible behavior it causes, recording evidence shots, and scripting narration. For a promo, use `godot-trailer`; for comparing a design document with the game, use `godot-gdd`."
 ---
 
 # Godot development film

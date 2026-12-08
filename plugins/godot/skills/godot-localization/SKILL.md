@@ -40,7 +40,7 @@ Godot imports it into one `.translation` file per locale (`text.es.translation` 
 | Text baked into images | A text node over the image, or a per-language image (section 6) |
 | Uppercasing in code (`text.to_upper()`) | Uppercase in the translation, or the `uppercase` property of the Label; case rules differ by language |
 
-`tr()` is a method of `Object`, so it works in any node or `Resource` script. In a static function or a `RefCounted` without a node, call `TranslationServer.translate("KEY")`.
+`tr()` is a method of `Object`, so it works in any node, `Resource`, or `RefCounted` script. In a static function (no `Object` `self`), call `TranslationServer.translate("KEY")`.
 
 ## 3. Automatic translation
 

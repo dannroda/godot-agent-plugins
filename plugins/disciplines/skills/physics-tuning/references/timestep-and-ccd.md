@@ -11,27 +11,27 @@ variable `dt`, the same scene behaves differently at 30 vs 144 FPS — springs g
 energy, fast objects tunnel more, stacks settle differently. A **constant** `dt`
 makes the simulation consistent and far more reproducible.
 
-## The accumulator loop (engine-neutral)
+## The accumulator loop (how Godot's main loop steps physics)
 
-Engines implement this for you; understanding it explains the settings.
+Godot implements this for you; understanding it explains the Project Settings.
 
-```python
-PHYSICS_HZ = 60
-FIXED_DT = 1.0 / PHYSICS_HZ
-accumulator = 0.0
-MAX_STEPS = 5            # cap to avoid the "spiral of death" after a hitch
+```gdscript
+const PHYSICS_HZ := 60
+const FIXED_DT := 1.0 / PHYSICS_HZ
+const MAX_STEPS := 5            # cap to avoid the "spiral of death" after a hitch
 
-def frame(render_dt):
-    global accumulator
-    accumulator += min(render_dt, FIXED_DT * MAX_STEPS)   # clamp giant dt spikes
-    steps = 0
+var accumulator := 0.0
+
+func step_frame(render_dt: float) -> void:
+    accumulator += minf(render_dt, FIXED_DT * MAX_STEPS)   # clamp giant dt spikes
+    var steps := 0
     while accumulator >= FIXED_DT and steps < MAX_STEPS:
         store_previous_state()        # for interpolation
         physics_step(FIXED_DT)        # ALL simulation uses the constant dt
         accumulator -= FIXED_DT
         steps += 1
-    alpha = accumulator / FIXED_DT    # leftover fraction toward the next tick
-    render(interpolate(prev_state, curr_state, alpha))
+    var alpha := accumulator / FIXED_DT    # leftover fraction toward the next tick
+    render(interpolate_state(prev_state, curr_state, alpha))
 ```
 
 - Running 0, 1, or several physics steps per frame is normal and correct.

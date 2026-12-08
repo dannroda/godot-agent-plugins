@@ -1,0 +1,20 @@
+{
+  "name": "gdscript",
+  "version": "0.5.2",
+  "description": "Godot 4 GDScript design and review: architecture (Node vs Resource vs RefCounted, scenes, SOLID), how systems talk (signals, EventBus, autoloads, init order), gameplay patterns (state machines, components, pools, commands), data-driven content and saves, a code review checklist, removing slop from generated code, strict parser checks that reject made-up APIs, and written project constraints.",
+  "author": {
+    "name": "Daniel Rodriguez Aires"
+  },
+  "homepage": "https://github.com/dannroda/godot-agent-plugins",
+  "repository": "https://github.com/dannroda/godot-agent-plugins",
+  "license": "MIT",
+  "keywords": [
+    "godot",
+    "gdscript",
+    "architecture",
+    "patterns",
+    "signals",
+    "code-review",
+    "static-analysis"
+  ]
+}

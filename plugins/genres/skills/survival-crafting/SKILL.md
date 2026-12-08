@@ -1,7 +1,7 @@
 ---
 name: survival-crafting
 description: >
-  Designs survival-crafting loops in any engine: gathering, recipes and tech trees, carry weight,
+  Designs survival-crafting loops in Godot 4 (GDScript): gathering, recipes and tech trees, carry weight,
   spoilage, hunger and temperature, and base building. Use for a Minecraft-, Valheim- or Don't
   Starve-like, or crafting that eats materials or needs that feel like chores. Not for RPG
   equipment stats (`rpg`), terrain generation (`procedural-gen`) or save files (`save-systems`).
@@ -62,20 +62,33 @@ so far. Cold storage slows the clock. Show the tier on the icon.
 
 ## Pattern 1: atomic crafting
 
-```python
-# Pseudocode. Validate everything, then consume and add as one step.
-recipe = {"id": "stone_axe", "inputs": {"wood": 3, "stone": 2}, "output": ("stone_axe", 1),
-          "station": "workbench", "tech": "basic_tools"}
+```gdscript
+# Validate everything, then consume and add as one step.
+var recipe := {
+    "id": &"stone_axe",
+    "inputs": { &"wood": 3, &"stone": 2 },
+    "output_id": &"stone_axe",
+    "output_count": 1,
+    "station": &"workbench",
+    "tech": &"basic_tools",
+}
 
-def craft(recipe, inv, tech, station):
-    if recipe["tech"] and recipe["tech"] not in tech: return "locked"
-    if recipe["station"] and recipe["station"] != station: return "needs " + recipe["station"]
-    if any(inv.count(i) < n for i, n in recipe["inputs"].items()): return "missing materials"
-    if not inv.fits_after_removing(recipe["inputs"], *recipe["output"]):
+func craft(p_recipe: Dictionary, inv: Object, tech: Dictionary, station: StringName) -> String:
+    var req_tech: StringName = p_recipe["tech"]
+    if req_tech != &"" and not tech.has(req_tech):
+        return "locked"
+    var req_station: StringName = p_recipe["station"]
+    if req_station != &"" and req_station != station:
+        return "needs %s" % req_station
+    var inputs: Dictionary = p_recipe["inputs"]
+    for item: StringName in inputs.keys():
+        if int(inv.call("count_item", item)) < int(inputs[item]):
+            return "missing materials"
+    if not bool(inv.call("fits_after_removing", inputs, p_recipe["output_id"], int(p_recipe["output_count"]))):
         return "no room"                             # count slots the inputs free up
-    for item, n in recipe["inputs"].items():
-        inv.remove(item, n)
-    inv.add(*recipe["output"])
+    for item: StringName in inputs.keys():
+        inv.call("remove_item", item, int(inputs[item]))
+    inv.call("add_item", p_recipe["output_id"], int(p_recipe["output_count"]))
     return "ok"
 ```
 
