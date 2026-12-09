@@ -4,7 +4,7 @@
     "name": "Daniel Rodriguez Aires"
   },
   "metadata": {
-    "description": "Skills for coding agents working on Godot 4 games: GDScript, shaders, C++ GDExtensions, Blender assets and game videos, from the Godot Agent Harness project.",
+    "description": "Skills for coding agents working on Godot 4 games: GDScript, shaders, C++ GDExtensions and game videos, from the Godot Agent Harness project.",
     "version": "0.8.0"
   },
   "plugins": [
@@ -53,20 +53,6 @@
       ]
     },
     {
-      "name": "blender",
-      "source": "./plugins/blender",
-      "description": "Blender 5 for Godot games: build and check 3D assets with headless Python, then export them to Godot 4 with the right scale, axes, collisions, materials and animations. Checked on Blender 5.2 and Godot 4.7.",
-      "version": "0.1.3",
-      "category": "development",
-      "keywords": [
-        "blender",
-        "bpy",
-        "gltf",
-        "godot",
-        "3d-assets"
-      ]
-    },
-    {
       "name": "godot-video",
       "source": "./plugins/godot-video",
       "description": "Make videos from a Godot 4 game using real footage: repeatable Movie Maker capture, trailers, simple synthesized music, requests for external music generators, game design document explainers and code-to-result development films. Needs only Godot, ffmpeg and Python.",
@@ -97,8 +83,8 @@
     {
       "name": "godot",
       "source": "./plugins/godot",
-      "description": "Godot 4.7 engine skills (GDScript, C#, scenes, signals, 2D and 3D, physics, UI, shaders, multiplayer, export, headless tests, upgrades, localization, debugging, project setup).",
-      "version": "0.6.2",
+      "description": "Godot 4.7 engine skills (GDScript, C#, scenes, signals, 2D and 3D, Blender imports, physics, UI, shaders, multiplayer, export, headless tests, upgrades, localization, debugging, project setup).",
+      "version": "0.6.3",
       "category": "development",
       "license": "Apache-2.0",
       "keywords": [

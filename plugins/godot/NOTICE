@@ -17,3 +17,6 @@ only. Their use does not imply any affiliation with or endorsement by those owne
 These skills were copied from https://github.com/gamedev-skills/awesome-gamedev-agent-skills
 at commit 93d39af and have been modified since in godot-agent-plugins; the git history
 of this repository records each change.
+
+The blender-to-godot skill is not from awesome-gamedev-agent-skills; it was written in
+godot-agent-plugins (originally in its blender plugin) and is under the same license.

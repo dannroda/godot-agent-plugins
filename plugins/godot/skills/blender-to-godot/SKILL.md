@@ -23,7 +23,7 @@ Export `.glb` files into the Godot project and keep the `.blend` outside it (see
 
 ## Through the Godot editor
 
-When the Godot editor is open with the Godot Agent Harness addon, its MCP server does the import in the editor instead of the shell or a headless run:
+When the Godot editor is open with the AnvilMcp addon from the Godot Agent Harness (`addons/anvil_mcp`, v0.5.0 and later; older versions called it the Godot Agent Harness addon), its MCP server does the import in the editor instead of the shell or a headless run:
 
 1. Export the `.glb` with the settings above to a temporary folder **outside** the project. Leave Draco compression off (`export_draco_mesh_compression_enable=False`, the default): a model that requires a glTF extension is refused.
 2. `import_model` from that file to a `res://` folder. It checks the glTF (size, embedded buffers and images, no files outside its folder, a sane node tree), copies it, waits for the import and returns the meshes, materials, animation names and size. It asks the user first, because the file is outside the project.

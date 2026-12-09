@@ -15,7 +15,8 @@ family. An appealing render proves appearance only; it does not prove production
 5. Create simplified collision proxies. Do not use a detailed render mesh as default collision.
 6. Define LODs and material/texture reuse for repeated or distant objects.
 7. Export using the engine's preferred interchange path. Use GLB/glTF 2.0 as the general runtime
-   delivery default when the target supports it; keep editable DCC sources separately.
+   delivery default when the target supports it; keep editable DCC sources separately. For
+   Blender to Godot (export settings, axes, import suffixes), see the `blender-to-godot` skill.
 8. Import into the real engine, check scale/orientation/materials/animation, profile memory and draw
    calls, and capture representative screenshots before approval.
 
