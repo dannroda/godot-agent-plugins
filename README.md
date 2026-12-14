@@ -1,6 +1,6 @@
 <img src="docs/images/banner-en.svg" alt="godot-agent-plugins: skills that teach your coding agent Godot" width="100%">
 
-Skills for coding agents working on Godot 4 games. They come from the [ForgeAgent](https://github.com/dannroda/forge-agent) project. Each one is a plain `SKILL.md` in the [Agent Skills](https://agentskills.io) format, so they work in Codex, Cursor, Gemini CLI, OpenCode, Claude Code and other agents that read that format.
+Skills for coding agents working on Godot 4 games. They come from the [ForgeAgent](https://github.com/dannroda/forge-agent) project. Each one is a plain `SKILL.md` in the [Agent Skills](https://agentskills.io) format, so they work in Claude Code, Google Antigravity, Codex, Cursor, OpenCode and other agents that read that format.
 
 | Plugin | Skills | For |
 |---|---|---|
